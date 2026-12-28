@@ -142,14 +142,15 @@
 
   // Interactive workspace state
   let ix = 0, step = 0, steps = [], mode = 'chapter'; // 'chapter' | 'quiz' | 'quiz-review' | 'not-found' | 'manual'
-  let opA = 12, opB = 7, hideIntroResult = false;
-  let currentCycle = 5, playback = null, followAdd = false;
+  let opA = 12, opB = 7, hideIntroResult = false, introPlayTimer = null, lastPredictMsg = '';
+  let currentCycle = 5, playback = null, playbackSpeed = 1, followAdd = false;
   let clockState = { w: 4, p: 2 };
   let openGroups = new Set([0]);
   let treeScrollTop = 0;
   let resumeDismissed = false;
   let manualChapterId = 'start';
   let manualFocusChapter = false;
+  let tourStep = -1;
 
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || '');
   const kbdHint = isMac ? '⌘K' : 'Ctrl K';
@@ -177,20 +178,23 @@
     </div>
     <div class="tools" role="navigation" aria-label="Workspace tools">
       <a class="lab-only" href="#/start/1">Lessons</a>
+      <a class="lab-only" href="#/guide/1">How to use</a>
       <a class="lab-only" href="#/architecture/3">Pipeline lab</a>
       <a class="lab-only" href="#/quiz/1">Quiz</a>
       <a class="lab-only" href="#/results/1">Benchmarks</a>
       <button type="button" id="manualFocusBtn" class="tool-btn manual-only" aria-pressed="false" title="Show only the active chapter or scroll all 21 chapters">Focus chapter</button>
+      <a class="manual-only" href="#/guide/1">How to use ▸</a>
       <a class="manual-only" href="#/architecture/3">Pipeline lab ▸</a>
       <a class="manual-only" href="#/quiz/1">Quiz ▸</a>
-      <a class="manual-only" href="${PDF_URL}">PDF (24 pp.)</a>
       <button type="button" id="openPalette" class="palette-trigger" aria-label="Open command search">
         <span>⌕ Search chapters…</span>
         <kbd>${kbdHint}</kbd>
       </button>
+      <button id="tourBtn" type="button" class="tool-btn" title="30-second interactive guide">? Tour</button>
       <button id="focusBtn" type="button" class="tool-btn focus-btn" aria-pressed="false" title="Hide sidebar to focus on content">Focus</button>
       <button id="theme" type="button" class="tool-btn" aria-label="Switch theme">☀</button>
     </div>
+    <div id="tourBox" role="dialog" aria-label="Quick site tour" hidden></div>
     <div id="resumeBar" class="resume-bar" hidden></div>
     <div class="work">
       <aside class="outline" aria-label="Course and manual chapters">
@@ -534,34 +538,90 @@
     });
   }
 
+  function stopIntroPlay() {
+    if (introPlayTimer) { clearInterval(introPlayTimer); introPlayTimer = null; }
+    const btn = el('#playIntroFlow');
+    if (btn) {
+      btn.textContent = '▶ Watch 5 stages';
+      btn.setAttribute('aria-pressed', 'false');
+    }
+  }
+
   function stopPlayback() {
+    stopIntroPlay();
     if (playback) { clearInterval(playback); playback = null; }
     const playBtn = el('#play');
     if (playBtn) {
-      playBtn.textContent = currentCycle === 7 ? 'Replay' : 'Play';
+      playBtn.textContent = currentCycle === 7 ? '↺ Replay' : '▶ Play';
       playBtn.setAttribute('aria-pressed', 'false');
     }
+  }
+
+  // Live animated signal strip above the Pipeline Lab table
+  function pipeArcSvg(cyc) {
+    const stages = [
+      { id: 'IF', x: 64, ins: cyc === 5 ? 'ADDI' : cyc === 6 ? 'ADDI (held)' : 'Next', hi: cyc === 6 ? 'warn' : '' },
+      { id: 'ID', x: 204, ins: cyc === 5 ? 'ADD (x3)' : cyc === 6 ? 'ADD (held)' : 'ADDI', hi: cyc === 5 || cyc === 6 ? 'warn' : '' },
+      { id: 'EX', x: 344, ins: cyc === 5 ? 'LW addr' : cyc === 6 ? 'BUBBLE' : 'ADD 42+42', hi: cyc === 6 ? 'warn' : cyc === 7 ? 'live' : 'mint' },
+      { id: 'MEM', x: 484, ins: cyc === 5 ? 'SW' : cyc === 6 ? 'LW → 42' : 'Bubble', hi: cyc === 6 ? 'live' : '' },
+      { id: 'WB', x: 624, ins: cyc === 5 ? 'ADDI' : cyc === 6 ? 'SW' : 'LW (42)', hi: cyc === 7 ? 'live' : '' }
+    ];
+    let overlay = '';
+    if (cyc === 5) {
+      overlay = `<path class="arc-warn" d="M344 18 Q274 -2 204 18"/>
+        <rect x="206" y="-4" width="136" height="18" rx="9" fill="#ffda99" stroke="#5c3a04" stroke-width="0.8"/>
+        <text class="arc-pill-warn" x="274" y="8.5">x3 HAZARD → HOLD</text>`;
+    } else if (cyc === 6) {
+      overlay = `<path class="arc-warn" d="M204 18 Q134 -2 64 18"/>
+        <rect x="74" y="-4" width="120" height="18" rx="9" fill="#ffda99" stroke="#5c3a04" stroke-width="0.8"/>
+        <text class="arc-pill-warn" x="134" y="8.5">PC &amp; ID LOCKED</text>
+        <rect x="424" y="-4" width="120" height="18" rx="9" fill="#90e7c3" stroke="#0d2824" stroke-width="0.8"/>
+        <text class="arc-pill-dark" x="484" y="8.5">RAM READ → 42</text>`;
+    } else {
+      overlay = `<path id="fwdArc" class="arc-flow" d="M624 18 Q484 -10 344 18"/>
+        <circle class="signal-orb" r="4.5"><animateMotion dur="1.15s" repeatCount="indefinite" path="M624 18 Q484 -10 344 18"/></circle>
+        <rect x="412" y="-5" width="144" height="18" rx="9" fill="#c3fc57" stroke="#0d2824" stroke-width="0.8"/>
+        <text class="arc-pill-dark" x="484" y="7.5">WB → EX BYPASS: 42</text>`;
+    }
+    return `<svg class="pipe-arc-svg" viewBox="0 -10 688 92" role="img" aria-label="Cycle ${cyc} active hardware signal path">
+      ${[122, 262, 402, 542].map(x => `<path d="M${x} 46H${x + 24}" stroke="var(--rail)" stroke-width="2" fill="none"/>`).join('')}
+      ${stages.map(s => {
+        const isBubble = s.ins === 'BUBBLE';
+        const stroke = s.hi === 'live' ? 'var(--accent)' : s.hi === 'warn' ? 'var(--caution)' : s.hi === 'mint' ? 'var(--mint)' : 'var(--edge)';
+        const fill = isBubble ? 'var(--caution)' : s.hi === 'live' ? 'var(--select)' : 'var(--surface)';
+        return `<g transform="translate(${s.x} 46)">
+          <rect x="-54" y="-24" width="108" height="48" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="${s.hi ? 2 : 1.2}"/>
+          <text class="${isBubble ? 'arc-bubble-id' : 'arc-stage-id'}" y="-6">${s.id}</text>
+          <text class="${isBubble ? 'arc-bubble-ins' : 'arc-stage-ins'}" y="12">${s.ins}</text>
+        </g>`;
+      }).join('')}
+      ${overlay}
+    </svg>`;
   }
 
   function pipelineView() {
     const stageNames = [['IF', 'Fetch'], ['ID', 'Decode'], ['EX', 'Execute'], ['MEM', 'Memory'], ['WB', 'Writeback']];
     return `<div class="pipeline ${followAdd ? 'follow-add' : ''}" role="region" aria-label="Guided browser pipeline trace, cycles 5 to 7" tabindex="0">
-      <div class="pipe-head">
-        <span id="pipeTag" class="pipe-tag">Cycle 5 of this trace · 5–7</span>
-        <span style="font-size:12px;color:var(--muted)">Guided browser trace · Load-use stall</span>
+      <div class="sim-bar" role="toolbar" aria-label="CPU simulator playback controls">
+        <button type="button" id="cycPrev" aria-label="Previous CPU cycle">‹</button>
+        <button type="button" id="play" aria-pressed="false">▶ Play</button>
+        <button type="button" id="cycNext" aria-label="Next CPU cycle">›</button>
+        <div class="sim-scrubber">
+          <span id="pipeTag">Cycle 5 / 5–7</span>
+          <input type="range" id="cycRange" min="5" max="7" step="1" value="${currentCycle}" aria-label="Cycle scrubber (cycles 5 to 7)">
+        </div>
+        <select id="cycSpeed" class="sim-speed" aria-label="Playback speed">
+          <option value="0.5" ${playbackSpeed === 0.5 ? 'selected' : ''}>0.5×</option>
+          <option value="1" ${playbackSpeed === 1 ? 'selected' : ''}>1×</option>
+          <option value="2" ${playbackSpeed === 2 ? 'selected' : ''}>2×</option>
+        </select>
+        <button type="button" id="followAddBtn" aria-pressed="${followAdd}">Follow ADD</button>
+        <button type="button" id="cycReset" aria-label="Reset trace to cycle 5" title="Reset trace">↺</button>
       </div>
-      <div class="cycleNav" role="toolbar" aria-label="CPU clock cycle controls">
-        <button type="button" id="cycPrev" aria-label="Previous CPU cycle">‹ Prev cycle</button>
-        <button type="button" id="play" aria-pressed="false">Play</button>
-        <button type="button" id="cycNext" aria-label="Next CPU cycle">Next cycle ›</button>
-        <button type="button" id="cycReset">Reset trace</button>
-        <span class="sep" aria-hidden="true"></span>
-        ${C7.TRACE_DATA.map(t => `<button type="button" data-cycle="${t.cycle}" title="${t.phase}">Cycle ${t.cycle}</button>`).join('')}
-        <button type="button" id="followAddBtn" aria-pressed="${followAdd}" style="margin-left:auto">Follow ADD</button>
-      </div>
+      <div class="pipe-arc-wrap" id="pipeArcHost">${pipeArcSvg(currentCycle)}</div>
       <table aria-label="Pipeline snapshot for cycles 5 to 7">
         <thead><tr><th scope="col">Cycle</th>${stageNames.map(([s, f]) => `<th scope="col">${s}<small>${f}</small></th>`).join('')}</tr></thead>
-        <tbody>${C7.TRACE_DATA.map((row, idx) => `<tr><th scope="row">${row.cycle}</th>${row.stages.map(v => {
+        <tbody>${C7.TRACE_DATA.map((row, idx) => `<tr data-cycle-row="${row.cycle}" style="cursor:pointer"><th scope="row">${row.cycle}</th>${row.stages.map(v => {
           const track = v === 'ADD' ? (idx === 0 ? '① waits' : idx === 1 ? '② held' : '③ 42+42') : '';
           const display = v === 'Bubble' ? 'Bubble<small style="display:block;font-size:9px;font-weight:600">empty slot</small>' : v;
           return `<td class="${v}" ${track ? `data-track="${track}"` : ''}>${display}</td>`;
@@ -569,10 +629,6 @@
       </table>
       <div class="signals"><span></span><span></span><span></span></div>
       <div class="cycleNote" role="status" aria-live="polite"></div>
-      <div class="pipe-foot">
-        <span>PC = program counter · Forwarded value bypasses the register file into EX.</span>
-        <a href="#/guide/1">Try this in the Windows app · Load-use stall ›</a>
-      </div>
     </div>`;
   }
 
@@ -582,7 +638,11 @@
     const index = currentCycle - 5;
     const item = C7.TRACE_DATA[index];
     const tag = el('#pipeTag');
-    if (tag) tag.textContent = `Cycle ${currentCycle} of this trace · 5–7  —  ${item.tag.split('· ')[1] || item.phase}`;
+    if (tag) tag.textContent = `Cycle ${currentCycle} · ${currentCycle === 5 ? 'Detect' : currentCycle === 6 ? 'Stall' : 'Forward'}`;
+    const range = el('#cycRange');
+    if (range) range.value = String(currentCycle);
+    const arcHost = el('#pipeArcHost');
+    if (arcHost) arcHost.innerHTML = pipeArcSvg(currentCycle);
     ui.querySelectorAll('.pipeline tbody tr').forEach((row, i) => row.classList.toggle('active', i === index));
     ui.querySelectorAll('.signals span').forEach((span, i) => {
       const sig = item.signals[i];
@@ -590,17 +650,48 @@
       span.innerHTML = `${sig.label}<strong>${sig.value}</strong>`;
     });
     const note = el('.cycleNote');
-    if (note) note.innerHTML = `<b>${item.phase}</b>${item.observation}<div class="cycle-q"><strong>Ask yourself:</strong> ${item.question}</div>`;
-    ui.querySelectorAll('.pipeline [data-cycle]').forEach(b => {
-      const on = +b.dataset.cycle === currentCycle;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', String(on));
-    });
+    if (note) note.innerHTML = `<b>${item.phase}</b>${item.observation}`;
     const prevB = el('#cycPrev');
     const nextB = el('#cycNext');
     if (prevB) prevB.disabled = currentCycle <= 5;
     if (nextB) nextB.disabled = currentCycle >= 7;
     try { sessionStorage.setItem('c7_last_lab_hash', buildHash('architecture', 3, { cycle: currentCycle })); } catch {}
+  }
+
+  // Optional 3-Step Interactive Quick Tour
+  const TOUR_STEPS = [
+    { sel: '.mode-switch', title: '1 · Switch Lab & Manual seamlessly', body: 'Toggle between the interactive browser lab and the full 24-chapter technical manual without losing your exact chapter or clock cycle.' },
+    { sel: '#stageArea', title: '2 · Interact directly with the hardware', body: 'Click processor stages, edit x1/x2 operands, scrub CPU clock cycles, or click pins on the Windows app walkthrough.' },
+    { sel: '#openPalette', title: '3 · Jump anywhere with Ctrl K', body: 'Search by chapter name or hardware synonym (like “stall”, “serial”, or “interrupt”) and jump straight into Lab or Manual.' }
+  ];
+
+  function clearTourHighlight() {
+    ui.querySelectorAll('.tour-highlight').forEach(n => n.classList.remove('tour-highlight'));
+  }
+
+  function showTour(idx) {
+    const box = el('#tourBox');
+    clearTourHighlight();
+    if (idx < 0 || idx >= TOUR_STEPS.length) {
+      tourStep = -1;
+      if (box) box.hidden = true;
+      return;
+    }
+    tourStep = idx;
+    const t = TOUR_STEPS[idx];
+    el(t.sel)?.classList.add('tour-highlight');
+    box.hidden = false;
+    box.innerHTML = `
+      <div class="tour-step">Quick tour · ${idx + 1} of ${TOUR_STEPS.length}</div>
+      <h4>${t.title}</h4>
+      <p>${t.body}</p>
+      <div class="tour-foot">
+        <button type="button" id="tourClose">Skip</button>
+        <div style="display:flex;gap:6px">
+          ${idx > 0 ? '<button type="button" id="tourPrev">‹ Back</button>' : ''}
+          <button type="button" id="tourNext" class="tour-next">${idx < TOUR_STEPS.length - 1 ? 'Next ›' : 'Got it!'}</button>
+        </div>
+      </div>`;
   }
 
   document.addEventListener('visibilitychange', () => {
@@ -722,7 +813,8 @@
       goto('quiz-review');
       return;
     }
-    if (mode === 'not-found') { goto(0, 0); return; }
+    if (mode === 'not-found') {
+      ui.classList.remove('layout-showcase'); goto(0, 0); return; }
     if (step + offset < 0) {
       if (ix > 0) {
         const prevCh = chapters[ix - 1];
@@ -748,31 +840,59 @@
     const predMsg = el('#predictMsg');
 
     const updateOperands = () => {
+      stopIntroPlay();
       const nextA = parseInt(aIn.value, 10);
       const nextB = parseInt(bIn.value, 10);
       opA = Number.isFinite(nextA) ? Math.max(-999, Math.min(999, nextA)) : 12;
       opB = Number.isFinite(nextB) ? Math.max(-999, Math.min(999, nextB)) : 7;
       hideIntroResult = step < 4;
+      lastPredictMsg = '';
       renderCourse(false);
     };
     if (aIn) aIn.onchange = updateOperands;
     if (bIn) bIn.onchange = updateOperands;
-    if (resetBtn) resetBtn.onclick = () => { opA = 12; opB = 7; hideIntroResult = false; renderCourse(false); };
+    if (resetBtn) resetBtn.onclick = () => { stopIntroPlay(); opA = 12; opB = 7; hideIntroResult = false; lastPredictMsg = ''; renderCourse(false); };
+    const playFlowBtn = el('#playIntroFlow');
+    if (playFlowBtn) {
+      playFlowBtn.onclick = () => {
+        if (introPlayTimer) { stopIntroPlay(); return; }
+        let curSt = step >= 4 ? 0 : step;
+        if (curSt !== step) goto(0, curSt);
+        playFlowBtn.textContent = 'Ⅱ Pause';
+        playFlowBtn.setAttribute('aria-pressed', 'true');
+        introPlayTimer = setInterval(() => {
+          curSt++;
+          if (curSt > 4) { stopIntroPlay(); return; }
+          step = curSt;
+          markStepVisited('start', step);
+          el('#artBox').innerHTML = window.processor(step, opA, opB, hideIntroResult, true, lastPredictMsg);
+          bindStartControls();
+          const stInfo = getStartSteps(opA, opB)[step];
+          const lh = el('#lesson h2');
+          if (lh) lh.textContent = stInfo[0];
+          ui.querySelectorAll('#goals button').forEach((b, i) => b.classList.toggle('current', i === step));
+          ui.querySelectorAll('#steps button').forEach((b, i) => b.classList.toggle('on', i === step));
+        }, 1500);
+      };
+    }
     if (checkBtn && predIn && predMsg) {
       const check = () => {
         const guess = parseInt(predIn.value, 10);
         const expected = (opA + opB) | 0;
         if (!Number.isFinite(guess)) {
-          predMsg.textContent = 'Enter a whole number for x3.';
+          lastPredictMsg = 'Enter a number';
+          predMsg.textContent = lastPredictMsg;
           predMsg.className = 'predict-msg warn';
           return;
         }
         if (guess === expected) {
           hideIntroResult = false;
-          predMsg.textContent = `Spot on! ${opA} + ${opB} = ${expected} will be written to x3.`;
+          lastPredictMsg = `✓ ${opA} + ${opB} = ${expected}!`;
+          predMsg.textContent = lastPredictMsg;
           predMsg.className = 'predict-msg';
         } else {
-          predMsg.textContent = `Try again — add source registers x1 (${opA}) and x2 (${opB}).`;
+          lastPredictMsg = `Try ${opA} + ${opB}`;
+          predMsg.textContent = lastPredictMsg;
           predMsg.className = 'predict-msg warn';
         }
       };
@@ -842,6 +962,7 @@
     updateResumeBanner(parsed);
 
     if (mode === 'not-found') {
+      ui.classList.remove('layout-showcase');
       el('#stageArea').innerHTML = `<div class="route-error stage-enter">
         <div class="stage-kicker">Route not found</div>
         <h1>We couldn’t find chapter “${parsed.route.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}”</h1>
@@ -869,6 +990,8 @@
     const c = mode === 'chapter' ? chapters[ix] : chapters[0];
     const cid = c.id;
     const isIntro = mode === 'chapter' && ix === 0;
+    const isShowcase = mode === 'chapter' && (cid === 'guide' || cid === 'people');
+    ui.classList.toggle('layout-showcase', isShowcase);
     const lead = c.querySelector('.lead').innerHTML;
     const figure = c.querySelector('figure');
 
@@ -944,14 +1067,14 @@
 
     let mediaHtml = '';
     if (isIntro) {
-      mediaHtml = window.processor(step, opA, opB, hideIntroResult);
+      mediaHtml = window.processor(step, opA, opB, hideIntroResult, !!introPlayTimer, lastPredictMsg);
     } else if (mode === 'quiz') {
       mediaHtml = renderQuizQuestion();
     } else if (mode === 'quiz-review') {
       mediaHtml = renderQuizReview();
     } else if (isPipeLab) {
       mediaHtml = pipelineView();
-    } else if (cid === 'results' || cid === 'people') {
+    } else if (cid === 'results' || cid === 'people' || cid === 'guide') {
       mediaHtml = '';
     } else if (figure) {
       mediaHtml = figure.outerHTML;
@@ -998,6 +1121,7 @@
         : mode === 'quiz-review' ? '<p>Reopen any item or jump straight to its chapter.</p>'
         : stepCopy}
       ${stepInsight && !mode.startsWith('quiz') ? `<div class="insight ${calloutTitle === 'Watch out' ? 'caution' : ''}"><b>${calloutTitle || 'Why it matters'}</b>${stepInsight}</div>` : ''}
+      ${isIntro ? `<div class="quick-labs"><a href="#/guide/1">How to use app ▸</a><a href="#/architecture/3">Pipeline lab ▸</a><a href="#/memory/1">Memory ▸</a><a href="#/results/1">Benchmarks ▸</a></div>` : ''}
       ${mode === 'chapter' ? `<div class="lesson-foot">
         <a href="#${cid}">Open in manual</a>
         <button type="button" id="toggleDone" class="complete-toggle" aria-pressed="${done}">${done ? '✓ Completed' : 'Mark complete'}</button>
@@ -1023,7 +1147,7 @@
     const prevBtn = el('#prev');
     const nextBtn = el('#next');
     prevBtn.disabled = (mode === 'chapter' && ix === 0 && step === 0) || (mode === 'quiz' && step === 0);
-    prevBtn.textContent = isPipeLab ? '‹ Previous lesson step' : '‹ Back';
+    prevBtn.textContent = (isPipeLab && window.innerWidth >= 720) ? '‹ Previous lesson step' : '‹ Back';
 
     if (mode === 'quiz-review') {
       nextBtn.textContent = 'Back to Introduction ›';
@@ -1048,13 +1172,19 @@
     }
 
     ui.querySelectorAll('.tools a.lab-only').forEach((a, i) => {
-      const active = i === (mode.startsWith('quiz') ? 2 : isPipeLab ? 1 : (mode === 'chapter' && ix >= 15 && ix <= 18) ? 3 : 0);
+      const active = i === (mode.startsWith('quiz') ? 3 : isPipeLab ? 2 : (mode === 'chapter' && cid === 'guide') ? 1 : (mode === 'chapter' && ix >= 15 && ix <= 18) ? 4 : 0);
       a.classList.toggle('on', active);
       a.setAttribute('aria-current', active ? 'page' : 'false');
     });
 
     if (isIntro) bindStartControls();
-    if (isPipeLab) setCycle(parsed.query.cycle || 5);
+    if (isPipeLab) {
+      setCycle(parsed.query.cycle || 5);
+      const range = el('#cycRange');
+      const spd = el('#cycSpeed');
+      if (range) range.oninput = () => setCycle(+range.value);
+      if (spd) spd.onchange = () => { playbackSpeed = +spd.value; if (playback) { stopPlayback(); el('#play')?.click(); } };
+    }
     C7.enhanceCodeBlocks(el('#lesson'));
     C7.enhanceCodeBlocks(el('#artBox'));
     renderOutline();
@@ -1070,14 +1200,20 @@
     }
   }
 
-  // Event delegation across the unified workspace
+    // Event delegation across the unified workspace
   ui.onclick = e => {
-    const a = e.target.closest('button, a, .node');
+    const a = e.target.closest('button, a, .node, [data-cycle-row]');
     if (!a) return;
 
     if (a.id === 'modeLab') { switchToLab(); return; }
     if (a.id === 'modeManual') { switchToManual(); return; }
     if (a.id === 'openPalette') { openPalette(a); return; }
+    if (a.id === 'tourBtn') { showTour(tourStep >= 0 ? -1 : 0); return; }
+    if (a.id === 'tourNext') { showTour(tourStep + 1); return; }
+    if (a.id === 'tourPrev') { showTour(tourStep - 1); return; }
+    if (a.id === 'tourClose') { showTour(-1); return; }
+    const cycRow = e.target.closest('[data-cycle-row]');
+    if (cycRow) { setCycle(+cycRow.dataset.cycleRow); return; }
     if (a.id === 'manualFocusBtn') {
       manualFocusChapter = !manualFocusChapter;
       ui.classList.toggle('manual-focus-chapter', manualFocusChapter);
@@ -1109,9 +1245,9 @@
     if (a.id === 'play') {
       if (playback) { stopPlayback(); return; }
       if (currentCycle === 7) setCycle(5);
-      a.textContent = 'Pause';
+      a.textContent = 'Ⅱ Pause';
       a.setAttribute('aria-pressed', 'true');
-      playback = setInterval(() => setCycle(currentCycle + 1, true), 2200);
+      playback = setInterval(() => setCycle(currentCycle + 1, true), Math.round(2000 / playbackSpeed));
       return;
     }
     if (a.matches('[data-answer]')) {
@@ -1252,6 +1388,10 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       openPalette(el('#openPalette'));
+      return;
+    }
+    if (e.key === 'Escape' && tourStep >= 0) {
+      showTour(-1);
       return;
     }
     if (e.key === 'Escape' && ui.classList.contains('browse')) {

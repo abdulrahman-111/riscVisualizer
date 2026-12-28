@@ -1,4 +1,4 @@
-/* Interactive isometric 5-stage processor diagram for Chapter 1.1 */
+/* Interactive isometric 5-stage processor diagram with animated data packets & inline controls */
 (() => {
   function stageModel(opA = 12, opB = 7) {
     const sum = (opA + opB) | 0;
@@ -9,37 +9,32 @@
       stages: [
         {
           x: 144, y: 244, name: 'Fetch', short: 'IF', detail: 'PC + 4', color: '#9aced1',
-          wireValue: '0x002081B3', wirePos: [255, 174],
           inputs: 'PC = 0x80000000', op: 'Read IMEM · PC + 4', result: 'add x3, x1, x2',
           labelPos: [-52, 90], detailPos: [-52, 111],
           alt: `Fetch reads instruction add x3, x1, x2 at PC and computes PC + 4.`
         },
         {
           x: 368, y: 112, name: 'Decode', short: 'ID', detail: `x1=${opA}, x2=${opB}`, color: '#8ce0bd',
-          wireValue: `${opA}, ${opB}`, wirePos: [368, 192],
           inputs: 'rs1 = x1, rs2 = x2', op: 'Read register file', result: `${opA} and ${opB}`,
           labelPos: [-122, -42], detailPos: [-122, -21],
           alt: `Decode identifies ADD, reads x1 = ${opA} and x2 = ${opB}, and targets destination x3.`
         },
         {
           x: 368, y: 264, name: 'Execute', short: 'EX', detail: `${opA} + ${opB} = ${sum}`, color: '#6ed8af',
-          wireValue: `${sum}`, wirePos: [480, 294],
           inputs: `${opA} and ${opB}`, op: 'ALU Add', result: `${sum}`,
-          labelPos: [122, -84], detailPos: [122, -63],
+          labelPos: [126, -84], detailPos: [126, -63],
           alt: `Execute adds ${opA} and ${opB} in the ALU to produce ${sum}.`
         },
         {
           x: 592, y: 244, name: 'Memory', short: 'MEM', detail: 'Pass through', color: '#a3c7a6',
-          wireValue: `x3 ← ${sum}`, wirePos: [498, 355],
-          inputs: `ALU = ${sum}`, op: 'Bypass RAM (no load/store)', result: `${sum} → WB`,
+          inputs: `ALU = ${sum}`, op: 'Bypass RAM', result: `${sum} → WB`,
           labelPos: [54, 90], detailPos: [54, 111],
           alt: `Memory passes ALU result ${sum} onward without reading or writing RAM.`
         },
         {
           x: 368, y: 414, name: 'Writeback', short: 'WB', detail: `x3 = ${sum}`, color: '#96cde5',
-          wireValue: `x3 = ${sum}`, wirePos: [368, 464],
           inputs: `${sum}`, op: 'Write register', result: `x3 = ${sum}`,
-          labelPos: [0, 88], detailPos: [0, 108],
+          labelPos: [6, 88], detailPos: [0, 108],
           alt: `Writeback commits ${sum} to destination register x3 on the rising clock edge.`
         }
       ]
@@ -77,16 +72,16 @@
     'M592 244V303L368 414'
   ];
 
-  function processor(active, opA = 12, opB = 7, hideResult = false) {
+  function processor(active, opA = 12, opB = 7, hideResult = false, autoPlaying = false, predictText = '') {
     const model = stageModel(opA, opB);
     const cur = model.stages[active] || model.stages[0];
-    const displaySum = hideResult && active < 4 ? '?' : String(model.sum);
 
     const wiresHtml = WIRES.map((d, i) => {
       const isLive = active === i;
       const isDone = i < active;
       return `<path d="${d}" stroke="var(--rail)" fill="none" stroke-width="7" stroke-linecap="round"/>` +
-        `<path class="wire ${isLive ? 'live' : isDone ? 'done-wire' : ''}" d="${d}" stroke-width="3.2" fill="none" marker-end="${isLive ? 'url(#chipArrowLive)' : 'url(#chipArrow)'}"/>`;
+        `<path id="wirePath${i}" class="wire ${isLive ? 'live' : isDone ? 'done-wire' : ''}" d="${d}" stroke-width="3.2" fill="none" marker-end="${isLive ? 'url(#chipArrowLive)' : 'url(#chipArrow)'}"/>` +
+        (isLive ? `<circle class="signal-orb" r="5.5"><animateMotion dur="1.35s" repeatCount="indefinite" path="${d}"/></circle>` : '');
     }).join('');
 
     const activeWireVal = active === 0 ? 'PC = 0x80000000'
@@ -102,31 +97,43 @@
       const detailTxt = i === 2 && hideResult ? `${opA} + ${opB} = ?`
         : i === 4 && hideResult && active < 4 ? 'x3 = ?'
         : st.detail;
+      // Dynamically place badge cleanly left of the centered stageLabel text
+      const halfTextW = st.name.length * 5.2;
+      const badgeX = st.labelPos[0] - halfTextW - 26;
       return `<g class="node ${isChosen ? 'chosen' : ''}" transform="translate(${st.x} ${st.y})" tabindex="0" role="button" aria-pressed="${isChosen}" aria-label="Stage ${i + 1}: ${st.name}. ${detailTxt}" data-go="${i}">
         <ellipse class="focus-ring" cy="-6" rx="108" ry="56" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4"/>
-        <ellipse cy="24" rx="101" ry="46" fill="#082820" opacity=".10"/>
-        ${block(0, 0, 99, 49, 16, isChosen ? '#8cc34a' : '#649289')}
-        ${block(0, -9, 99, 49, 9, isChosen ? '#c3fc57' : '#a9d4c7')}
-        ${icon(i, st.color)}
-        <g transform="translate(${st.labelPos[0] - 48} ${st.labelPos[1] - 14})">
+        <ellipse cy="24" rx="101" ry="46" fill="#082820" opacity=".12"/>
+        <g class="node-body">
+          ${block(0, 0, 99, 49, 16, isChosen ? '#8cc34a' : '#649289')}
+          ${block(0, -9, 99, 49, 9, isChosen ? '#c3fc57' : '#a9d4c7')}
+          ${icon(i, st.color)}
+        </g>
+        <g transform="translate(${badgeX} ${st.labelPos[1] - 14})">
           <rect class="stage-badge" width="22" height="19" rx="4"/>
           <text class="stage-badge-txt" x="11" y="13.5">${i + 1}</text>
         </g>
-        <text class="stageLabel" x="${st.labelPos[0] + 10}" y="${st.labelPos[1]}">${st.name}</text>
+        <text class="stageLabel" x="${st.labelPos[0] + 8}" y="${st.labelPos[1]}">${st.name}</text>
         <text class="detail" x="${st.detailPos[0]}" y="${st.detailPos[1]}">${detailTxt}</text>
       </g>`;
     }).join('');
 
-    const ioInputs = cur.inputs;
-    const ioOp = cur.op;
-    const ioRes = (active >= 2 && hideResult && active < 4) ? '? (predict x3 below)' : cur.result;
+    const ioRes = (active >= 2 && hideResult && active < 4) ? '? (predict x3 above)' : cur.result;
 
     return `<div class="intro-bar">
         <span class="intro-inst">add x3, x1, x2</span>
         <span class="op-inputs">
           <label>x1 <input type="number" id="opA" value="${opA}" min="-999" max="999" aria-label="Source register x1 value"></label>
           <label>x2 <input type="number" id="opB" value="${opB}" min="-999" max="999" aria-label="Source register x2 value"></label>
-          <button type="button" id="resetOps" title="Reset operands to 12 and 7">Reset 12 + 7</button>
+        </span>
+        <span class="predict-inline">
+          <label for="predictX3" style="font-size:12px;color:var(--muted)">Predict x3</label>
+          <input id="predictX3" type="number" placeholder="?" aria-label="Predict destination register x3 value">
+          <button type="button" id="checkPredict" class="check-btn">Check</button>
+          ${predictText ? `<span id="predictMsg" class="predict-msg" role="status">${predictText}</span>` : `<span id="predictMsg" class="predict-msg" role="status"></span>`}
+        </span>
+        <span class="intro-actions">
+          <button type="button" id="playIntroFlow" class="play-flow-btn" aria-pressed="${autoPlaying}">${autoPlaying ? 'Ⅱ Pause' : '▶ Watch 5 stages'}</button>
+          <button type="button" id="resetOps" class="reset-ops-btn" title="Reset to 12 + 7">↺</button>
         </span>
       </div>
       <div class="chip-wrap">
@@ -148,20 +155,10 @@
         </svg>
       </div>
       <div class="io-strip" aria-live="polite">
-        <div><span>Inputs</span><strong>${ioInputs}</strong></div>
-        <div><span>Operation</span><strong>${ioOp}</strong></div>
+        <div><span>Inputs</span><strong>${cur.inputs}</strong></div>
+        <div><span>Operation</span><strong>${cur.op}</strong></div>
         <div><span>Result</span><strong>${ioRes}</strong></div>
-      </div>
-      <div class="predict-bar">
-        <label for="predictX3"><strong>Predict x3</strong> before Writeback:</label>
-        <input id="predictX3" type="number" placeholder="?" aria-label="Predict destination register x3 value">
-        <button type="button" id="checkPredict">Check</button>
-        <span id="predictMsg" class="predict-msg" role="status">${hideResult && active < 4 ? 'Enter your sum or step to Writeback to reveal x3.' : `x3 = ${displaySum}`}</span>
-      </div>
-      <details class="sr-alt">
-        <summary>Text summary of all 5 stages (active: ${active + 1} · ${cur.name})</summary>
-        <ul>${model.stages.map((st, i) => `<li><strong>${i + 1}. ${st.name} (${st.short})${i === active ? ' — Active' : ''}:</strong> ${st.alt}</li>`).join('')}</ul>
-      </details>`;
+      </div>`;
   }
 
   window.processor = processor;

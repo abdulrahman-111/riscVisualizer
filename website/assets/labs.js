@@ -247,45 +247,144 @@
     const data = window.C7.BENCHMARK_DATA;
 
     if (chapterId === 'guide') {
-      const box = document.createElement('div');
-      box.className = 'lab-card';
-      box.innerHTML = `<div class="lab-card-head">
-          <h3>Choose how to run</h3>
-          <div class="pill-group" role="group" aria-label="Platform path">
-            <button type="button" data-path="browser" aria-pressed="true">Explore in browser</button>
-            <button type="button" data-path="windows" aria-pressed="false">Run on Windows · x64</button>
+      const screens = [
+        {
+          id: 'pipe',
+          tab: '1 · Live Pipeline',
+          src: 'screenshots/visualizer/pipeline.png',
+          alt: 'riscVisualizer Windows app showing Load-use stall at cycle 5',
+          pins: [
+            { x: 32, y: 7, title: 'Scenario & Mode Bar', desc: 'Pick any of 10 built-in lessons, load custom HEX files, or switch between Guided checkpoints and Manual stepping.' },
+            { x: 40, y: 38, title: 'Live 5-Stage Datapath', desc: 'Reads real Verilator RTL signals every clock. Active forwarding paths and stall holds animate directly on the wires.' },
+            { x: 84, y: 42, title: 'Logic & Hazard Inspector', desc: 'Shows the exact register comparisons triggering a load-use stall alongside live registers and cycle history.' },
+            { x: 32, y: 92, title: 'Clock & Event Controls', desc: 'Right = Step, Left = Back (512 snapshots), Space = Run/Pause, R = Reset, or Next Hazard to jump straight to the next stall/bypass.' }
+          ]
+        },
+        {
+          id: 'gpio',
+          tab: '2 · GPIO Board',
+          src: 'screenshots/visualizer/gpio.png',
+          alt: 'riscVisualizer GPIO board with switches at 0xA5 and LEDs at 0x55',
+          pins: [
+            { x: 26, y: 44, title: 'Interactive Switches (0x10010004)', desc: 'Click any switch bit while paused — input changes immediately while LEDs wait for software to poll and store.' },
+            { x: 64, y: 44, title: 'Output LED Latch (0x10010000)', desc: 'Updates only when the CPU commits a word store to 0x10010000. Supports Mirror, Counter, and Chase software modes.' },
+            { x: 83, y: 18, title: 'Light & Dark Themes', desc: 'Toggle Light / Dark or press F11 fullscreen for classroom projection.' }
+          ]
+        },
+        {
+          id: 'mem',
+          tab: '3 · Memory Bytes',
+          src: 'screenshots/visualizer/memory.png',
+          alt: 'riscVisualizer Memory view showing little-endian byte lanes',
+          pins: [
+            { x: 35, y: 42, title: 'Live 8-Word RAM Window', desc: 'Click any address to jump across 128 KiB RAM and inspect little-endian bytes (+0 LSB through +3 MSB).' },
+            { x: 68, y: 58, title: 'Byte-Enable Verification', desc: 'Watch SB and SH modify only their selected byte lanes while leaving neighboring bytes intact.' }
+          ]
+        },
+        {
+          id: 'timer',
+          tab: '4 · Timer & Traps',
+          src: 'screenshots/visualizer/timer.png',
+          alt: 'riscVisualizer Timer interrupt view at cycle 41',
+          pins: [
+            { x: 34, y: 40, title: '64-Bit CLINT Timer', desc: 'Track mtime ticking against mtimecmp; when mtime >= mtimecmp and both enables are set, EX traps to mtvec.' },
+            { x: 70, y: 45, title: 'Machine CSRs (mepc / mcause)', desc: 'Inspect saved retry address mepc (0x80000028), mcause (0x80000007), and MRET return state live.' }
+          ]
+        },
+        {
+          id: 'tasks',
+          tab: '5 · MiniOS Kernel',
+          src: 'screenshots/visualizer/tasks.png',
+          alt: 'riscVisualizer MiniOS Tasks scheduler view',
+          pins: [
+            { x: 36, y: 42, title: 'Preemptive Task Scheduler', desc: 'Follow probe-a, probe-b, and shell switching automatically on hardware timer ticks — plus a pop-out UART console.' },
+            { x: 76, y: 44, title: 'Live TCB History', desc: 'Tracks the last 8 running-pointer changes directly from simulated RAM.' }
+          ]
+        }
+      ];
+
+      container.innerHTML = '';
+      const wrap = document.createElement('div');
+      wrap.className = 'team-shell';
+      wrap.innerHTML = `
+        <div class="path-grid">
+          <div class="path-card is-primary">
+            <span class="path-num">01 · Right Here</span>
+            <h3>Browser Interactive Lab</h3>
+            <p>Animated isometric CPU, cycle 5–7 stall scrubber, memory/hazard playgrounds, benchmarks &amp; quiz. Works on any OS.</p>
+            <div class="pill-group" style="margin-top:auto;padding-top:6px">
+              <a class="cta" href="#/start/1" style="padding:6px 12px;font-size:12px">Start Isometric CPU ›</a>
+              <a class="pdf" href="#/architecture/3" style="padding:6px 11px;font-size:12px">Pipeline Lab ›</a>
+            </div>
+          </div>
+          <div class="path-card">
+            <span class="path-num">02 · Offline Simulator</span>
+            <h3>Windows x64 Desktop App</h3>
+            <p>Live Verilator C7 SoC with 10 guided lessons, custom HEX loading, pop-out UART shell &amp; 512-cycle history. Zero install.</p>
+            <div class="pill-group" style="margin-top:auto;padding-top:6px">
+              <a class="cta" href="${EXE_URL}" style="padding:6px 12px;font-size:12px">↓ Download v1.0.1 (11.7 MB)</a>
+            </div>
+          </div>
+          <div class="path-card">
+            <span class="path-num">03 · Hardware Source</span>
+            <h3>Logisim &amp; Verilog RTL</h3>
+            <p>Open gate-level <code>.circ</code> circuits in Logisim-evolution 5.0 or run 40 Icarus Verilog RTL benchmarks.</p>
+            <div class="pill-group" style="margin-top:auto;padding-top:6px">
+              <a class="pdf" href="#/single/1" style="padding:6px 11px;font-size:12px">Logisim Guide ›</a>
+              <a class="pdf" href="#/methods/1" style="padding:6px 11px;font-size:12px">Run Benchmarks ›</a>
+            </div>
           </div>
         </div>
-        <div id="guidePathBody"></div>`;
-      container.prepend(box);
-      const body = box.querySelector('#guidePathBody');
-      const setPath = mode => {
-        box.querySelectorAll('[data-path]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.path === mode)));
-        if (mode === 'browser') {
-          body.innerHTML = `<div class="lab-output">
-            <strong>Works immediately on any OS (no install):</strong>
-            <ol style="margin:6px 0 8px;padding-left:20px">
-              <li>Trace <code>add x3, x1, x2</code> in <a href="#/start/1">Chapter 1.1 Introduction</a>.</li>
-              <li>Step cycles 5–7 in the <a href="#/architecture/3">Pipeline lab (Load-use stall)</a>.</li>
-              <li>Compare schedules in <a href="#/results/1">Measured results</a> and test yourself in the <a href="#/quiz/1">Quiz</a>.</li>
-            </ol>
-          </div>`;
-        } else {
-          body.innerHTML = `<div class="lab-output" style="margin-bottom:10px">
-            <strong>Three-step Windows checklist (Five-instruction warmup):</strong>
-            <ol style="margin:6px 0 8px;padding-left:20px">
-              <li>Double-click <code>riscVisualizer.exe</code> and select <b>Get started</b>.</li>
-              <li>Open the scenario menu beside the logo and choose <b>Five-instruction warmup</b>.</li>
-              <li>Use <b>Next checkpoint</b> through cycle 9 and verify <code>x1=10, x2=20, x3=30, x4=40, x5=50</code>.</li>
-            </ol>
-          </div>${getReleasePanelHtml()}`;
+
+        <div class="lab-card" id="appTourCard">
+          <div class="lab-card-head">
+            <h3>Interactive tour · Inside the Windows Desktop App</h3>
+            <div class="pill-group" id="screenTabs"></div>
+          </div>
+          <div class="hotspot-stage" id="hotspotStage"></div>
+          <div class="hotspot-callout" id="hotspotCallout" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-card-head">
+            <h3>3-Step Quick Start (Windows x64)</h3>
+            <span style="font:600 12px var(--font-mono);color:var(--mint)">First check: x1–x5 = 10, 20, 30, 40, 50</span>
+          </div>
+          <div class="lab-grid">
+            <div class="stat-tile"><span>Step 1 · Launch</span><strong>Open riscVisualizer.exe</strong><div style="font-size:12px;color:var(--muted);margin-top:3px">Select <b>Get started</b> (no install needed).</div></div>
+            <div class="stat-tile"><span>Step 2 · Pick Lesson</span><strong>Five-instruction warmup</strong><div style="font-size:12px;color:var(--muted);margin-top:3px">Use the menu beside the logo; keep <b>Guided</b> on.</div></div>
+            <div class="stat-tile highlight"><span>Step 3 · Verify</span><strong>Cycle 9 → 10..50</strong><div style="font-size:12px;color:var(--muted);margin-top:3px">Press <b>Next checkpoint</b> and check x1–x5.</div></div>
+          </div>
+        </div>
+        ${getReleasePanelHtml()}`;
+      container.append(wrap);
+
+      let curScreen = 0, curPin = 0;
+      const tabsEl = wrap.querySelector('#screenTabs');
+      const stageEl = wrap.querySelector('#hotspotStage');
+      const calloutEl = wrap.querySelector('#hotspotCallout');
+
+      function drawTour() {
+        const sc = screens[curScreen];
+        const pin = sc.pins[curPin] || sc.pins[0];
+        tabsEl.innerHTML = screens.map((s, i) => `<button type="button" data-sc="${i}" aria-pressed="${i === curScreen}">${s.tab}</button>`).join('');
+        stageEl.innerHTML = `<img src="${sc.src}" alt="${sc.alt}" width="1440" height="930" decoding="async">` +
+          sc.pins.map((p, i) => `<button type="button" class="pin-btn" data-pin="${i}" aria-pressed="${i === curPin}" aria-label="Hotspot ${i + 1}: ${p.title}" style="left:${p.x}%;top:${p.y}%">${i + 1}</button>`).join('');
+        calloutEl.innerHTML = `<div><strong>${curPin + 1}. ${pin.title}:</strong> ${pin.desc}</div>
+          <button type="button" id="zoomTourImg" style="padding:5px 10px;font-size:12px;border:1px solid var(--edge);background:var(--surface);border-radius:4px">Zoom full image ↗</button>`;
+      }
+
+      wrap.querySelector('#appTourCard').onclick = e => {
+        const t = e.target.closest('[data-sc]');
+        if (t) { curScreen = +t.dataset.sc; curPin = 0; drawTour(); return; }
+        const p = e.target.closest('[data-pin]');
+        if (p) { curPin = +p.dataset.pin; drawTour(); return; }
+        if (e.target.id === 'zoomTourImg') {
+          const sc = screens[curScreen];
+          window.C7.openLightbox(sc.src, sc.alt, e.target);
         }
       };
-      box.onclick = e => {
-        const b = e.target.closest('[data-path]');
-        if (b) setPath(b.dataset.path);
-      };
-      setPath(step === 0 ? 'windows' : 'browser');
+      drawTour();
       return;
     }
 

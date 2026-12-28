@@ -615,7 +615,7 @@ html.light .team-banner {
 
 .team-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(238px, 1fr));
   gap: 10px;
 }
 .member-card {
@@ -693,9 +693,7 @@ html.light .member-card.is-selected {
   display: block;
   font: 600 11px var(--font-mono);
   color: var(--mint);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .member-tag {
   font: 700 10px var(--font-mono);
