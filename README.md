@@ -1,6 +1,6 @@
 # riscVisualizer
 
-**[Documentation website](https://abdulrahman-111.github.io/riscVisualizer/)** · [Download the 16-page technical manual](https://abdulrahman-111.github.io/riscVisualizer/riscVisualizer.pdf)
+**[Interactive documentation](https://abdulrahman-111.github.io/riscVisualizer/)** · [Download the 24-page technical manual](https://abdulrahman-111.github.io/riscVisualizer/riscVisualizer.pdf)
 
 **Made by C7 Team** · [Code signing policy](docs/signing.md) · [Team credits](CREDITS.md) · [★ Star on GitHub](https://github.com/abdulrahman-111/riscVisualizer)
 
@@ -96,6 +96,8 @@ Download [Logisim-evolution](https://github.com/logisim-evolution/logisim-evolut
 Find the instruction ROM inside the instruction memory circuit. Right-click the ROM, choose **Load Image**, select the matching file, reset the CPU and advance the clock manually. Start with the [single-cycle assembly](Hardware/Logisim/Ag/SingleCycle/text.asm). Follow the first three instructions and look for x3 = 15. For the pipeline, compare the final registers with the [reference values](Hardware/Logisim/Ag/Pipelined/RV32I_Expected_Final_Values.md). The reference describes the expected PASS loop, not a verified circuit run.
 
 ## Run the benchmarks
+
+[Explore the measured results](https://abdulrahman-111.github.io/riscVisualizer/#/results/1) · [Compare instruction schedules](https://abdulrahman-111.github.io/riscVisualizer/#/bench/1) · [Interpret FPGA estimates](https://abdulrahman-111.github.io/riscVisualizer/#/clocks/1)
 
 From the repository root, with `python`, `iverilog` and `vvp` on PATH, run the following commands. Use `python3` if that is your Python command. The scripts use the standard library.
 
