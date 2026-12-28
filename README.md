@@ -8,7 +8,7 @@ Explore a 32-bit RISC-V processor one clock cycle at a time. Follow an instructi
 
 **[Download riscVisualizer for Windows x64](https://github.com/abdulrahman-111/riscVisualizer/releases/latest/download/riscVisualizer.exe)** · [Release notes](https://github.com/abdulrahman-111/riscVisualizer/releases/latest) · [SHA-256 checksum](https://github.com/abdulrahman-111/riscVisualizer/releases/latest/download/riscVisualizer.exe.sha256)
 
-Double-click **riscVisualizer.exe** on Windows 10 or 11 x64. All ten lessons run offline. The 11.7 MB download includes Python, Tk and the C7 simulator. You can run it without installing anything or downloading the source. The app unpacks its files into a temporary folder and removes them on normal exit.
+Double-click **riscVisualizer.exe** on Windows 10 or 11 x64. In v1.0.1 select **Documentation ↗** from the welcome screen, workspace or Classic viewer to open the online guide. For offline use, download the [PDF release asset](https://github.com/abdulrahman-111/riscVisualizer/releases/download/v1.0.1/riscVisualizer.pdf). All ten lessons run offline. The 11.7 MB download includes Python, Tk and the C7 simulator. You can run it without installing anything or downloading the source. The app unpacks its files into a temporary folder and removes them on normal exit.
 
 [Source ZIP](https://github.com/abdulrahman-111/riscVisualizer/archive/refs/heads/main.zip) · [riscVisualizer controls](Hardware/Visualizer/README.md) · [Circuit files](Hardware/Logisim/) · [Benchmark results](benchmarks/comparison/) · [Contribute](CONTRIBUTING.md)
 
@@ -37,7 +37,7 @@ riscVisualizer reads live signals from a Verilator simulation of the C7 processo
 
 ## Start your first lesson
 
-1. [Download riscVisualizer.exe](https://github.com/abdulrahman-111/riscVisualizer/releases/latest/download/riscVisualizer.exe). Version 1.0.0 is unsigned. See the [code signing policy](docs/signing.md) for the status of future releases. To verify it, run `Get-FileHash .\riscVisualizer.exe -Algorithm SHA256` in PowerShell from the download folder and compare it with the [published checksum](https://github.com/abdulrahman-111/riscVisualizer/releases/latest/download/riscVisualizer.exe.sha256).
+1. [Download riscVisualizer.exe](https://github.com/abdulrahman-111/riscVisualizer/releases/latest/download/riscVisualizer.exe). Version 1.0.1 is unsigned. See the [code signing policy](docs/signing.md) for the status of future releases. To verify it, run `Get-FileHash .\riscVisualizer.exe -Algorithm SHA256` in PowerShell from the download folder and compare it with the [published checksum](https://github.com/abdulrahman-111/riscVisualizer/releases/latest/download/riscVisualizer.exe.sha256).
 2. Double-click **riscVisualizer.exe**. If you already have the source checkout, you can also run [riscVisualizer.cmd](riscVisualizer.cmd) from its root.
 3. Press **Enter**. Choose **Load-use stall**, select **Guided**, then use **Next checkpoint**. The program loads 42 into register x3 and immediately needs it for an addition.
 4. At cycle **5**, inspect **Logic**. The load has calculated an address. Its data is still in memory. Predict what would happen if the addition used that address as its operand.

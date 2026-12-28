@@ -12,7 +12,7 @@ root = here.parent
 out = root / "build"
 out.mkdir(exist_ok=True)
 parser = argparse.ArgumentParser()
-parser.add_argument("--version", default="1.0.0")
+parser.add_argument("--version", default="1.0.1")
 version = parser.parse_args().version
 if not re.fullmatch(r"(?:0|[1-9][0-9]{0,4})(?:\.(?:0|[1-9][0-9]{0,4})){2}", version) or any(
         int(n) > 65534 for n in version.split(".")):

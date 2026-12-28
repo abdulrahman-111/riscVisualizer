@@ -1,6 +1,6 @@
 # Code signing policy
 
-**Status** — v1.0.0 is unsigned. The project is preparing to enroll in SignPath Foundation. No certificate or approval has been issued to this project. The intended attribution for future approved builds is “Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).”
+**Status** — Versions 1.0.0 and 1.0.1 are unsigned. The project is preparing to enroll in SignPath Foundation. No certificate or approval has been issued to this project. The intended attribution for future approved builds is “Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).”
 
 [Abdelrahman Gomaa](https://github.com/abdulrahman-111), the repository owner, is the designated committer, reviewer of external contributions and proposed release approver. The [team credits](../CREDITS.md) describe engineering contributions. Contributors do not automatically receive signing access. Team members must use MFA for repository and SignPath access. External changes, especially build scripts, dependencies and workflow changes, require maintainer review.
 
