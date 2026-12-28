@@ -1,4 +1,4 @@
-"""C7 Pipeline Lab. The simulator owns the clock and hardware state."""
+"""riscVisualizer Classic. The simulator owns the clock and hardware state."""
 import ctypes
 import json
 from pathlib import Path
@@ -80,7 +80,7 @@ def mix(a,b=PANEL,t=.18):
 class Lab:
     def __init__(self,root):
         self.root=root
-        root.title("C7   /   Pipeline Lab")
+        root.title("riscVisualizer Classic")
         root.configure(bg=BG)
         root.minsize(980,620)
         root.state('zoomed')
@@ -263,9 +263,9 @@ class Lab:
         # Clock trace mark and toolbar
         self.box(24,16,44,44,MINT,MINT,12)
         self.line(30,39,37,39,41,26,48,50,53,34,57,39,62,39,color=BG,width=3)
-        self.text(82,36,"C7",MINT,27,True)
-        self.text(125,36,"Pipeline Lab",FG,26,True)
-        self.text(306,39,"RV32I   /   5-STAGE SoC",MUTED,14,True,mono=True)
+        self.text(82,36,"riscVisualizer",MINT,25,True)
+        self.text(270,36,"Classic",FG,19,True)
+        self.text(375,39,"RV32I   /   5-STAGE SoC",MUTED,14,True,mono=True)
         self.text(821,37,"PROGRAM",MUTED,13,True)
         self.button(900,17,271,self.name[:24]+"     ▾",lambda:self.menu(SCENES,self.load))
         self.button(1183,17,175,"↑   Load HEX",self.upload)
@@ -469,7 +469,7 @@ class Lab:
     def help(self):
         self.pause()
         self.paint()
-        messagebox.showinfo("C7  /  Pipeline Lab",
+        messagebox.showinfo("riscVisualizer Classic",
           "Start with Reset to watch the pipeline fill from cycle 0. Step advances one edge. "
           "Select a stage to see its live signals.\n\n"
           "The arrow beside Next hazard selects a stop event. Click a program row to break on fetch. "

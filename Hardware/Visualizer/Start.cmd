@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0"
 set "ENGINE=bin\c7-sim.exe"
-set "APP=app\studio.py"
+set "APP=app\visualizer.py"
 if /i "%~1"=="--classic" (
     set "ENGINE=bin\engine.exe"
     set "APP=app\lab.py"

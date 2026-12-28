@@ -1,4 +1,4 @@
-"""C7 Studio. Guided lessons and manual controls for the Verilated C7."""
+"""riscVisualizer. Guided lessons and manual controls for the Verilated C7."""
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
@@ -42,13 +42,13 @@ def result(name,f,tx):
         "MiniOS":("C7> " in tx and f["ticks"]>0,"Shell ready   /   timer active")
     }[name]
 
-class Studio(Welcome, InstrumentPanel, Lab):
+class Visualizer(Welcome, InstrumentPanel, Lab):
     def __init__(self,root, welcome=False):
         self.intro=False
         self.effects=Effects(welcome)
         self.light=False
         self.root=root
-        root.title("C7 Studio — RISC-V Processor & System Visualizer")
+        root.title("riscVisualizer — RISC-V Processor & System Visualizer")
         root.minsize(1000,650)
         root.state("zoomed")
         self.c=tk.Canvas(root,bg=self.color(BG),highlightthickness=0)
@@ -408,7 +408,7 @@ class Studio(Welcome, InstrumentPanel, Lab):
             self.remote.focus_set()
             return
         self.pop=tk.Toplevel(self.root)
-        self.pop.title("C7 Studio — Serial terminal")
+        self.pop.title("riscVisualizer — Serial terminal")
         self.pop.geometry("900x540")
         bar=tk.Frame(self.pop,bg="#172232",pady=7)
         bar.pack(fill="x")
@@ -732,7 +732,8 @@ class Studio(Welcome, InstrumentPanel, Lab):
     def help(self):
         self.pause()
         self.paint()
-        messagebox.showinfo("C7 Studio",
+        messagebox.showinfo("riscVisualizer",
+          "Made by C7 Team  •  Special thanks to AG and Z7.\n\n"
           "Guided follows measured program checkpoints. Select a progress segment to jump. Previous reconstructs a checkpoint from reset. Manual continues on the current clock. Returning to Guided replays the lesson.\n\n"
           "Run, Step, Back, event searches and interactive input enter Manual. The arrow beside Next selects the event. Next UART stops after TX. Next RX stops at a CPU read of the UART data register. Back reviews snapshots. Run resumes at the live edge.\n\n"
           "Type in Terminal or its pop-out to start the clock and send bytes. Esc pauses. F11 toggles full screen. Select another workspace to use Space and arrow clock shortcuts. In Manual, click a Program row for a fetch breakpoint.\n\n"
@@ -741,7 +742,7 @@ class Studio(Welcome, InstrumentPanel, Lab):
 if __name__=="__main__":
     ctypes.windll.user32.SetProcessDPIAware()
     root=tk.Tk()
-    app=Studio(root, welcome=True)
+    app=Visualizer(root, welcome=True)
     root.mainloop()
 
 

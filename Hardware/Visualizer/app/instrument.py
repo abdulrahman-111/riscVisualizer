@@ -1,4 +1,4 @@
-"""Studio's instrument panel. Draw exclusively from the selected RTL snapshot."""
+"""The visualizer's instrument panel. Draw exclusively from the selected RTL snapshot."""
 from time import monotonic
 
 from lab import BG, PANEL, LINE, FG, MUTED, MINT, RED, COLORS, STAGES, mix, decode
@@ -31,8 +31,7 @@ class InstrumentPanel:
     def header(self, views, programs):
         bar, white, dim = "#0d2824", "#fcfff8", "#c1d9cc"
         self.box(0, 0, 1440, 68, bar, "", 0)
-        self.text(28, 32, "C7", "#c3fc57", 30, True)
-        self.text(77, 32, "Studio", white, 30, True)
+        self.text(28, 32, "riscVisualizer", "#c3fc57", 27, True)
         self.line(245, 17, 245, 51, color="#517069")
         self.text(272, 32, self.name[:26], white, 18, True)
         self.line(536, 31, 541, 36, 546, 31, color=white, width=2)

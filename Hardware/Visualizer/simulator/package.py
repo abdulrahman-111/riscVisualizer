@@ -7,10 +7,10 @@ files = [root / name for name in ("Start.cmd", "Classic.cmd", "README.md", "LICE
 for folder in ("app", "sounds", "bin", "programs", "tests", "simulator", "simulator/rtl"):
     files.extend(sorted(p for p in (root / folder).iterdir() if p.is_file() and p.suffix in
                         {".wav", ".py", ".md", ".exe", ".zip", ".asm", ".hex", ".cpp", ".ps1", ".v", ".txt"}))
-for required in ("bin/c7-sim.exe", "bin/engine.exe", "bin/python312.zip", "app/studio.py", "app/instrument.py", "app/intro.py", "sounds/start.wav", "app/lessons.py", "app/lab.py"):
+for required in ("bin/c7-sim.exe", "bin/engine.exe", "bin/python312.zip", "app/visualizer.py", "app/instrument.py", "app/intro.py", "sounds/start.wav", "app/lessons.py", "app/lab.py"):
     if not (root / required).is_file():
         raise SystemExit(f"Missing {required}")
-output = root / "C7-Studio.zip"
+output = root / "riscVisualizer.zip"
 temp = output.with_suffix(".zip.tmp")
 with ZipFile(temp, "w", ZIP_DEFLATED) as archive:
     for file in files:

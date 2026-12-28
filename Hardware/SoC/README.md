@@ -31,7 +31,7 @@ and data. Each test uses the boot image or injects instructions in simulation.
 
 ## MiniOS in Questa
 
-From Hardware/SoC run `do C7-SoC.do minios_tb`. This bench loads the bundled Studio MiniOS image and its matching testbenches/trace.hex, writes build/irq.csv and stops at the first prompt. Use Studio for interactive input.
+From Hardware/SoC run `do C7-SoC.do minios_tb`. This bench loads the bundled riscVisualizer MiniOS image and its matching testbenches/trace.hex, writes build/irq.csv and stops at the first prompt. Use riscVisualizer for interactive input.
 
 ## Hardware contract for the kernel
 

@@ -1,14 +1,14 @@
-"""Exercise real Studio controls and all lesson endpoints in a hidden Tk window."""
+"""Exercise real riscVisualizer controls and all lesson endpoints in a hidden Tk window."""
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
-from studio import *
+from visualizer import *
 from types import SimpleNamespace
 
 def verify():
     root=tk.Tk()
     root.withdraw()
-    lab=Studio(root)
+    lab=Visualizer(root)
     try:
         for name,program in PROGRAMS.items():
             lab.guided=True

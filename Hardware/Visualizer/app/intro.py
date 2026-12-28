@@ -1,5 +1,6 @@
 """Launch screen and optional asynchronous Windows sound effects."""
 import ctypes
+import webbrowser
 import os
 from pathlib import Path
 from time import monotonic
@@ -79,6 +80,9 @@ FACETS = [
 ]
 
 
+REPOSITORY = "https://github.com/abdulrahman-111/riscVisualizer"
+
+
 class Welcome:
     def start_intro(self):
         self.pause()
@@ -118,11 +122,18 @@ class Welcome:
         self.text(90,67,"C7   /   RV32I",lime,20,True,mono=True)
         self.line(90,110,1350,110,color=line)
         self.text(90,283,"COMPUTER ARCHITECTURE",mint,18,True,mono=True)
-        self.text(82,381,"C7",lime,114,True)
-        self.text(242,381,"Studio",white,114,True)
+        self.text(84,381,"riscVisualizer",lime,90,True)
+        self.text(91,533,"Made by C7 Team",mint,18,True)
+        self.text(91,715,"Special thanks to AG and Z7",white,16)
+        for x, width, label, url in [
+            (840, 170, "Team credits  ↗", REPOSITORY + "/blob/main/CREDITS.md"),
+            (1040, 190, "Star on GitHub  ↗", REPOSITORY),
+        ]:
+            self.text(x,67,label,mint,17,True)
+            self.regions.append((x-6,44,width,46,lambda link=url: webbrowser.open(link)))
         self.text(91,481,"RISC-V Processor & System Visualizer",white,30)
         self.box(90,598,264,66,lime,"",1)
-        self.text(118,630,"Enter Studio",bg,22,True)
+        self.text(118,630,"Get started",bg,22,True)
         self.line(289,631,326,631,color=bg,width=2.5,arrow=True)
         self.regions.append((90,598,264,66,self.enter))
         self.text(383,630,"Press Enter",mint,16,mono=True)

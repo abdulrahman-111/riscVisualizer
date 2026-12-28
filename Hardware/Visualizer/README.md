@@ -1,16 +1,18 @@
-# C7 Studio
+# riscVisualizer
 
 *RISC-V Processor & System Visualizer*
 
-Extract the whole ZIP to a writable folder on Windows 10 or 11 x64. Open **Start.cmd** for Studio or **Classic.cmd** for the original five-demo visualizer. Keep the launcher open. Both use the bundled Python 3.12 and Tcl/Tk runtime, extracted on first use. No compiler, external project folder, browser or pip packages are needed. If the runtime is unavailable, the launcher checks installed Python 3.10+ with Tkinter and offers a WinGet installation.
+**Made by C7 Team** · Special thanks to AG and Z7 · [Team credits](https://github.com/abdulrahman-111/riscVisualizer/blob/main/CREDITS.md) · [★ Star on GitHub](https://github.com/abdulrahman-111/riscVisualizer)
+
+Extract the whole ZIP to a writable folder on Windows 10 or 11 x64. Open **Start.cmd** for riscVisualizer or **Classic.cmd** for the original five-demo visualizer. Keep the launcher open. Both use the bundled Python 3.12 and Tcl/Tk runtime, extracted on first use. No compiler, external project folder, browser or pip packages are needed. If the runtime is unavailable, the launcher checks installed Python 3.10+ with Tkinter and offers a WinGet installation.
 
 ## Welcome screen and audio
 
-Press Enter or click **Enter Studio**. Click the C7 title to replay the intro without resetting the CPU. **Sound on / off** or **M** toggles effects and saves your preference locally. Use the button in Terminal so M can still be typed. The intro fades into the workspace. Manual steps use soft tones, continuous execution stays quiet, and only the GPIO switches and mode keys use a mechanical click. The bundled effects can be regenerated with `python simulator/sounds.py`.
+Press Enter or click **Get started**. Click the riscVisualizer title to replay the intro without resetting the CPU. **Sound on / off** or **M** toggles effects and saves your preference locally. Use the button in Terminal so M can still be typed. The intro fades into the workspace. Manual steps use soft tones, continuous execution stays quiet, and only the GPIO switches and mode keys use a mechanical click. The bundled effects can be regenerated with `python simulator/sounds.py`.
 
 ## Present a lesson
 
-Choose a scenario and select **Guided**. Advance with **Next checkpoint**, click a progress segment, or use **Previous** to revisit an explanation. Each stop runs the bundled Verilated C7 to a measured cycle. The final card compares hardware results against the expected outcome. F11 toggles fullscreen. Studio starts in dark mode. Use Dark or Light in the header to switch themes.
+Choose a scenario and select **Guided**. Advance with **Next checkpoint**, click a progress segment, or use **Previous** to revisit an explanation. Each stop runs the bundled Verilated C7 to a measured cycle. The final card compares hardware results against the expected outcome. F11 toggles fullscreen. riscVisualizer starts in dark mode. Use Dark or Light in the header to switch themes.
 
 | Scenario | Demonstration | Check |
 | --- | --- | --- |
@@ -42,7 +44,7 @@ The timeline stays pinned while the processor runs. Scroll over it or use the ar
 
 ## UART and MiniOS
 
-Open Terminal and click **Pop out UART**. Move the window alongside Pipeline. Both terminals share one engine, input queue and output log. Dock returns to the main terminal. In the guided UART lesson, advance to the prompt, then use Next to inject C or type your own key for manual control. Typing into a paused terminal starts Turbo. Ctrl+V pastes up to 1,024 characters. Enter replays the banner. Esc pauses Studio even though the original PowerShell demo banner says exit.
+Open Terminal and click **Pop out UART**. Move the window alongside Pipeline. Both terminals share one engine, input queue and output log. Dock returns to the main terminal. In the guided UART lesson, advance to the prompt, then use Next to inject C or type your own key for manual control. Typing into a paused terminal starts Turbo. Ctrl+V pastes up to 1,024 characters. Enter replays the banner. Esc pauses riscVisualizer even though the original PowerShell demo banner says exit.
 
 In MiniOS wait for C7>, then try **help**, **ps** or **demo** followed by Enter. The Tasks view reads the selected TCB pointer at 0x80006A04, tick count at 0x800064EC and change counter at 0x800069F4. The history shows the last eight pointer changes. These symbols and the task names belong to the packaged MiniOS build. Task selection occurs before context restore completes. Both terminals are text consoles with basic control character handling, without complete ANSI cursor emulation.
 
@@ -57,19 +59,19 @@ Load a Verilog word image, up to 32,768 numeric words starting at 0x80000000. Ea
 
 ## Development
 
-Studio uses app/studio.py for interaction, app/instrument.py for the datapath, controls and signal history, and app/lessons.py for guided checkpoints. It shares basic rendering and decoding routines with app/lab.py. The bin/c7-sim.exe engine runs the local RTL with a private pipe. Rebuild via simulator/rebuild.ps1 with PowerShell 7, MSYS2 UCRT64 GCC and Verilator 5.054. Classic retains app/lab.py and bin/engine.exe. Python and Tcl/Tk notices are inside bin/python312.zip. See simulator/Verilator-LICENSE.txt for the simulator library.
+riscVisualizer uses app/visualizer.py for interaction, app/instrument.py for the datapath, controls and signal history, and app/lessons.py for guided checkpoints. It shares basic rendering and decoding routines with app/lab.py. The bin/c7-sim.exe engine runs the local RTL with a private pipe. Rebuild via simulator/rebuild.ps1 with PowerShell 7, MSYS2 UCRT64 GCC and Verilator 5.054. Classic retains app/lab.py and bin/engine.exe. Python and Tcl/Tk notices are inside bin/python312.zip. See simulator/Verilator-LICENSE.txt for the simulator library.
 
-After first launch, run runtime\python.exe -B tests\verify_studio.py and runtime\python.exe -B tests\verify.py for Studio and Classic tests. Checkpoints are tied to these bundled programs and RTL. If you change a program, remeasure its checkpoint cycles and expected outcomes. Use Load HEX for variants that should run independently of the lessons.
+After first launch, run runtime\python.exe -B tests\verify_visualizer.py and runtime\python.exe -B tests\verify.py for riscVisualizer and Classic tests. Checkpoints are tied to these bundled programs and RTL. If you change a program, remeasure its checkpoint cycles and expected outcomes. Use Load HEX for variants that should run independently of the lessons.
 
 ## Folder layout
 
 | Location | Purpose |
 | --- | --- |
-| app/ | Studio, lessons, shared GUI code and [Classic guide](app/Classic-README.md) |
+| app/ | riscVisualizer, lessons, shared GUI code and [Classic guide](app/Classic-README.md) |
 | bin/ | Windows simulator executables and packaged Python runtime |
 | programs/ | Bundled HEX images and assembly examples |
 | simulator/ | C++ adapter, RTL snapshot, build and packaging scripts |
 | tests/ | Standalone regression checks for both applications |
 | runtime/ | Generated on first launch and excluded from the ZIP |
 
-Run **runtime\python.exe -B simulator\package.py** from this directory to regenerate C7-Studio.zip after changing the app. The archive excludes simulator/obj and the unpacked runtime.
+Run **runtime\python.exe -B simulator\package.py** from this directory to regenerate riscVisualizer.zip after changing the app. The archive excludes simulator/obj and the unpacked runtime.

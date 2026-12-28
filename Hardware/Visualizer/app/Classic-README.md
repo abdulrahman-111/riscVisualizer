@@ -1,4 +1,4 @@
-# C7 Pipeline Lab
+# riscVisualizer Classic
 
 Extract the entire ZIP to a writable folder on Windows 10 or 11 x64. Double-click **Classic.cmd**. Keep its console open while using the lab.
 
@@ -33,6 +33,6 @@ Use Load HEX to open a word-oriented Verilog memory image. The file is read loca
 
 app/lab.py uses a Tk canvas and a private stdin/stdout pipe to bin/engine.exe. The engine runs a Verilated C7 SoC with 128 KiB RAM, UART, GPIO input 0x55 and timer. The local rtl snapshot uses a blank default image so the engine can initialize RAM directly. No external project files are read. The diagram is a functional summary. Forwarding labels use source-register comparisons with MEM priority and WB fallback. Dynamic IDs and saved EX words track instructions through MEM/WB. The load-use, flush, redirect and write-enable signals are sampled from RTL.
 
-Run runtime\python.exe -B tests\verify.py after first launch for regression tests. Developers can rebuild the Studio engine with simulator/rebuild.ps1 in PowerShell 7 with MSYS2 UCRT64 GCC and Verilator 5.054. End users do not need these tools. Python and Tcl/Tk licenses are in bin/python312.zip and the extracted runtime. The Verilator license is included separately.
+Run runtime\python.exe -B tests\verify.py after first launch for regression tests. Developers can rebuild the riscVisualizer engine with simulator/rebuild.ps1 in PowerShell 7 with MSYS2 UCRT64 GCC and Verilator 5.054. End users do not need these tools. Python and Tcl/Tk licenses are in bin/python312.zip and the extracted runtime. The Verilator license is included separately.
 
 
