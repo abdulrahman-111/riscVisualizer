@@ -82,7 +82,7 @@ jobs:
           POLICY: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
         run: |
           if (!$env:TOKEN -or !$env:ORG -or !$env:PROJECT -or !$env:POLICY) {
-            throw 'SignPath is not configured. See docs/signing.md. No release will be published.'
+            throw 'SignPath configuration is incomplete. Check the signpath environment. No release will be published.'
           }
       - name: Submit for manual SignPath approval
         uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3

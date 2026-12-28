@@ -10,3 +10,6 @@ vsim_stacktrace.vstf
 *.zip.tmp
 .DS_Store
 Thumbs.db
+
+# Local maintainer instructions
+/SIGNPATH_SETUP.md
