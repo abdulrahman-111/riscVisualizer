@@ -21,10 +21,10 @@ const ui=document.createElement('div')
 ui.id="course";ui.className="night"
 ui.innerHTML=`
 <div class="mast"><button id="drawer" aria-label="Course menu">☰</button><a class="logo" href="#/start/1"><img src="assets/c7.svg" alt="C7">riscVisualizer</a>
-<div class="topLinks"><a href="#/start/1">RISC-V lab</a><a href="#start">Read the manual</a><a href="riscVisualizer.pdf">Download PDF</a><a href="#/people/1">Team</a></div>
+<div class="topLinks"><a href="#/start/1">RISC-V lab</a><a href="#start">Read the manual</a><a href="../docs/riscVisualizer.pdf">Download PDF</a><a href="#/people/1">Team</a></div>
 <a class="starLink" href="${project}">☆ Star on GitHub</a><a class="download" href="${project}/releases/latest/download/riscVisualizer.exe">↓ Windows EXE</a></div>
 <div class="tools"><a href="#/start/1">Lessons</a><a href="#/architecture/3">Pipeline lab</a><a href="#/quiz/1">Quiz</a><a href="#/results/1">Benchmarks</a><input id="courseSearch" type="search" placeholder="Search chapters   ·   Ctrl K" aria-label="Search course"><button id="theme" aria-label="Change theme">☾</button></div>
-<div class="work"><div class="outline"><div class="count">Contents <span>21 chapters</span></div><div class="mobileLinks"><a href="#start">Read the manual</a><a href="riscVisualizer.pdf">PDF</a><a href="#/people/1">Team</a></div><div id="tree"></div><div class="progress">Progress <progress max="21"></progress><span></span></div></div>
+<div class="work"><div class="outline"><div class="count">Contents <span>21 chapters</span></div><div class="mobileLinks"><a href="#start">Read the manual</a><a href="../docs/riscVisualizer.pdf">PDF</a><a href="#/people/1">Team</a></div><div id="tree"></div><div class="progress">Progress <progress max="21"></progress><span></span></div></div>
 <div class="center"><div class="stage"></div><div class="rightCol"><article id="lesson"></article><div id="goals"></div></div>
 <div class="transport"><div id="position"></div><div id="steps"></div><button id="prev" aria-label="Previous step">‹</button><button id="next">Next &nbsp; ›</button></div></div></div>`
 document.body.prepend(ui)
