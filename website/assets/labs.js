@@ -7,114 +7,214 @@
   const NOTES_URL = `${PROJECT}/releases/tag/${RELEASE_TAG}`;
   const ISSUE_URL = `${PROJECT}/issues/new?title=Bug+report:+&body=**Release%20version:**%20v1.0.1%0A**Model:**%20(Windows%20app%20/%20Website%20/%20Logisim%20/%20Verilog)%0A**Lesson%20%26%20checkpoint:**%20%0A**Expected%20result:**%20%0A**Observed%20result:**%20%0A%0A*(Please%20remove%20any%20personal%20details%20from%20screenshots%20or%20logs.)*`;
 
-  // Per-chapter actionable prompt + expected checkpoint shown ABOVE background detail
+  // Concise, action-first prompts + expected checks per chapter
   const CHAPTER_META = {
-    start: {
-      prompt: 'Step through all five stages of add x3, x1, x2 (or edit x1 and x2) and predict x3 before Writeback.',
-      check: 'x3 receives x1 + x2 (19 for the default 12 + 7).',
-      calloutLabel: 'Why it matters'
-    },
-    guide: {
-      prompt: 'Choose Explore in browser or Run on Windows · x64, then verify Five-instruction warmup.',
-      check: 'At cycle 9: x1 = 10, x2 = 20, x3 = 30, x4 = 40, x5 = 50.',
-      calloutLabel: 'Check your result'
-    },
-    controls: {
-      prompt: 'Compare Guided, Manual and History modes below before switching modes in the desktop app.',
-      check: 'Returning to Guided resets manual changes and replays scripted inputs.',
-      calloutLabel: 'Common mistake'
-    },
-    architecture: {
-      prompt: 'Compare single-instruction latency (5 stages) against pipelined throughput (1 result per clock), then open the cycle 5–7 trace.',
-      check: 'Latency stays 5 stages; steady-state throughput reaches 1 instruction/clock.',
-      calloutLabel: 'Why it matters'
-    },
-    single: {
-      prompt: 'Highlight each datapath block on the Z7 single-cycle circuit and trace 5 + 10 = 15 back to x3.',
-      check: 'x1 = 5, x2 = 10, x3 = 15, x4 = 15, x5 = 42.',
-      calloutLabel: 'Check your result'
-    },
-    pipeline: {
-      prompt: 'Toggle Before vs After a taken branch to see why younger instructions in IF and ID are flushed.',
-      check: 'In Branch flush, x6 = 1 and x7 stays 0 (writes of 9 and 10 are cancelled).',
-      calloutLabel: 'Common mistake'
-    },
-    rtl: {
-      prompt: 'Select an instruction type below to inspect ResultSrc and Next-PC multiplexer select values in cpu.v.',
-      check: 'LW selects ReadData (01), JAL selects PC+4 (10), ADD selects ALUResult (00).',
-      calloutLabel: 'Why it matters'
-    },
-    forward: {
-      prompt: 'Pick a producer stage (MEM vs WB) to see why MEM has priority and how EX receives uncommitted operands.',
-      check: 'Cycle 4: WB→A (12), MEM→B (7) → x3 = 19; final x7 = 63, 0 stalls.',
-      calloutLabel: 'Why it matters'
-    },
-    hazard: {
-      prompt: 'Toggle the interlock inputs—including rdE = x0—to test when the processor holds Decode vs advances.',
-      check: 'Stall fires only when validE & memReadE & rdE != x0 & Decode actually reads rdE.',
-      calloutLabel: 'Common mistake'
-    },
-    stall: {
-      prompt: 'Read the three-instruction sequence, predict what happens at cycle 6, then launch the interactive Pipeline lab.',
-      check: 'Bubble enters EX at cycle 6; WB forwards 42 at cycle 7; final x4 = 84 with 1 stall.',
-      calloutLabel: 'Check your result'
-    },
-    memory: {
-      prompt: 'Inspect the 4 little-endian bytes of 0x123480FE at 0x80000100 and compare LB, LBU, LH, LHU, SB and SH.',
-      check: 'Bytes +0..+3 are FE, 80, 34, 12; word at 0x80000104 becomes 80FE00FE.',
-      calloutLabel: 'Common mistake'
-    },
-    soc: {
-      prompt: 'Select any address range in the C7 SoC memory map to trace access direction, width and a sample transaction.',
-      check: 'RAM starts at 0x80000000; UART at 0x10000000; GPIO at 0x10010000; Timer at 0x02004000/BFF8.',
-      calloutLabel: 'Why it matters'
-    },
-    io: {
-      prompt: 'Toggle switches without clocking the CPU to see why input A5 coexists with LEDs 55, then encode a UART byte.',
-      check: 'Cycle 13 (2nd stop): Switches = A5, LEDs = 55; UART "C" = 0x43 = 01000011.',
-      calloutLabel: 'Check your result'
-    },
-    timer: {
-      prompt: 'Toggle mtime >= mtimecmp, mie.MTIE and mstatus.MIE to predict whether the timer interrupt fires.',
-      check: 'Cycle 40 traps to mtvec; mepc = 0x80000028, mcause = 0x80000007; at cycle 54: x7 = 1, x8 = 8.',
-      calloutLabel: 'Why it matters'
-    },
-    kernel: {
-      prompt: 'Step through the MiniOS boot milestones and inspect sample console commands (help, ps, sync).',
-      check: 'At cycle 858,124 the C7> prompt appears; timer ticks advance and tasks preempt.',
-      calloutLabel: 'Check your result'
-    },
-    methods: {
-      prompt: 'Review all five reproducibility invariants before comparing single-cycle and pipelined cycle counts.',
-      check: 'Identical machine words, zeroed 1,024-word RAM, and the same x4 completion marker.',
-      calloutLabel: 'Why it matters'
-    },
-    results: {
-      prompt: 'Compare Immediate vs Scheduled first (identical 1,283 retired instructions), then expand the full dataset or export CSV.',
-      check: 'Scheduled sum cuts 256 stalls (2,053 → 1,797 cycles) with zero change in retired count.',
-      calloutLabel: 'Check your result'
-    },
-    bench: {
-      prompt: 'Compare the aligned loop bodies below and spot why moving addi x1, x1, -1 eliminates 256 bubbles safely.',
-      check: '256 fewer cycles = 12.47% less time and 14.25% higher throughput at the same clock.',
-      calloutLabel: 'Why it matters'
-    },
-    clocks: {
-      prompt: 'Adjust the workload and frequency preset right beside the Projected runtime readout.',
-      check: 'At 25.93 / 58.44 MHz median routed periods, Scheduled sum drops from 49.48 µs to 30.75 µs (1.61×).',
-      calloutLabel: 'Common mistake'
-    },
-    support: {
-      prompt: 'Select the symptom you see to get the model-specific check and exact next action.',
-      check: 'Always confirm which model (Windows app, Logisim, or standalone RTL) matches your HEX file.',
-      calloutLabel: 'Common mistake'
-    },
-    people: {
-      prompt: 'Explore each C7 Team contributor, jump to their subsystem chapters, or open the MIT license and GitHub links.',
-      check: 'Made by the C7 Team · Special thanks to AG (Abdelrahman Gomaa) and Z7 (Ziad Ahmed).',
-      calloutLabel: 'Why it matters'
-    }
+    start: { prompt: 'Step through all 5 stages (or edit x1, x2) and predict x3.', check: 'x3 = x1 + x2 (19 by default).', calloutLabel: 'Why it matters' },
+    guide: { prompt: 'Pick Browser or Windows · x64, then run Five-instruction warmup.', check: 'Cycle 9: x1–x5 = 10, 20, 30, 40, 50.', calloutLabel: 'Check result' },
+    controls: { prompt: 'Compare Guided, Manual and History before switching modes.', check: 'Guided resets manual edits from cycle 0.', calloutLabel: 'Watch out' },
+    architecture: { prompt: 'Compare 5-stage latency vs. 1/cycle throughput, then open Cycles 5–7.', check: '5 instructions finish in 9 cycles (2.78×).', calloutLabel: 'Why it matters' },
+    single: { prompt: 'Highlight each block on the Z7 circuit and trace 5 + 10 = 15.', check: 'x3 = 15, x4 = 15, x5 = 42.', calloutLabel: 'Check result' },
+    pipeline: { prompt: 'Toggle Before vs. After BEQ to see younger stages flushed.', check: 'x6 = 1, x7 = 0 (wrong-path writes cancelled).', calloutLabel: 'Watch out' },
+    rtl: { prompt: 'Pick an instruction to inspect ResultSrc and Next-PC muxes.', check: 'LW → ReadData (01), JAL → PC+4 (10), ADD → ALU (00).', calloutLabel: 'Why it matters' },
+    forward: { prompt: 'Compare MEM vs. WB bypasses to see why MEM wins.', check: 'Cycle 4: x3 = 19; final x7 = 63, 0 stalls.', calloutLabel: 'Why it matters' },
+    hazard: { prompt: 'Toggle interlock inputs — including rdE = x0 — to test holds.', check: 'Stalls only when load in EX targets nonzero rd needed by ID.', calloutLabel: 'Watch out' },
+    stall: { prompt: 'Predict cycle 6, then launch the interactive Pipeline lab.', check: 'Cycle 6 bubble; cycle 7 forwards 42 → x4 = 84 (1 stall).', calloutLabel: 'Check result' },
+    memory: { prompt: 'Click bytes of 0x123480FE to compare LB, LBU, LH, LHU, SB and SH.', check: 'Bytes +0..+3: FE, 80, 34, 12; +0x104 = 80FE00FE.', calloutLabel: 'Watch out' },
+    soc: { prompt: 'Select a device in the memory map to inspect its bus transaction.', check: 'RAM 0x80000000 · UART 0x10000000 · GPIO 0x10010000 · Timer 0x02004000.', calloutLabel: 'Why it matters' },
+    io: { prompt: 'Toggle switches without clocking, then test the UART encoder.', check: 'Switches A5 with LEDs 55 until SW commits; "C" = 0x43 = 01000011.', calloutLabel: 'Check result' },
+    timer: { prompt: 'Toggle deadline, MTIE and MIE gates to test trap entry.', check: 'Cycle 40 traps (mepc 0x80000028, mcause 0x80000007); x7 = 1, x8 = 8.', calloutLabel: 'Why it matters' },
+    kernel: { prompt: 'Step through MiniOS boot milestones and sample shell commands.', check: 'Cycle 858,124: C7> prompt ready, timer preemption active.', calloutLabel: 'Check result' },
+    methods: { prompt: 'Check the 5 invariants required for a fair RTL comparison.', check: 'Identical words, zeroed RAM, same x4 completion marker.', calloutLabel: 'Why it matters' },
+    results: { prompt: 'Compare Immediate vs. Scheduled first, then expand all 5 workloads.', check: '2,053 → 1,797 cycles (−256 stalls), same 1,283 retired.', calloutLabel: 'Check result' },
+    bench: { prompt: 'Spot the moved decrement that removes 256 load-use bubbles.', check: '−12.47% time / +14.25% throughput at equal clock.', calloutLabel: 'Why it matters' },
+    clocks: { prompt: 'Test workloads and clock presets beside the Projected result.', check: 'Median routed: 49.48 µs → 30.75 µs (1.61× speedup).', calloutLabel: 'Watch out' },
+    support: { prompt: 'Pick a symptom for the model-specific check and fix.', check: 'Match HEX format (raw vs. v2.0 raw) to the active model.', calloutLabel: 'Watch out' },
+    people: { prompt: 'Click any team member card to view their contributions and GitHub.', check: 'Made by C7 Team · Special thanks to AG & Z7.', calloutLabel: 'Credits' }
   };
+
+  const TEAM_MEMBERS = [
+    {
+      id: 'ag',
+      initials: 'AG',
+      name: 'Abdelrahman Gomaa',
+      alias: 'AG',
+      username: 'abdulrahman-111',
+      github: 'https://github.com/abdulrahman-111',
+      badge: 'Special thanks',
+      focus: 'Pipeline, Integration & Benchmarks',
+      summary: 'Led the 5-stage pipeline, system integration, and benchmark study.',
+      contributions: [
+        'Branch-equality logic & original processor integration',
+        'Five-stage Logisim pipeline & pipelined Verilog RTL',
+        'Original Pipeline Lab & UART demo',
+        'Matched RTL benchmarks & ECP5-25K timing analysis'
+      ],
+      links: [['Pipelined circuit', '#/pipeline/1'], ['Benchmarks', '#/results/1'], ['Scheduling', '#/bench/1']]
+    },
+    {
+      id: 'z7',
+      initials: 'Z7',
+      name: 'Ziad Ahmed',
+      alias: 'Z7',
+      username: 'Ziad-7',
+      github: 'https://github.com/Ziad-7',
+      badge: 'Special thanks',
+      focus: 'Single-Cycle CPU & Guided Visualizer',
+      summary: 'Built the interactive riscVisualizer desktop app and expanded single-cycle CPU.',
+      contributions: [
+        'Register file, data memory & extended Z7 single-cycle CPU',
+        'Single-cycle Verilog RTL design & verification',
+        'Guided riscVisualizer app & 512-cycle pipeline history',
+        'Interactive GPIO board controls & audio feedback'
+      ],
+      links: [['Single-cycle circuit', '#/single/1'], ['Controls & history', '#/controls/1'], ['Memory lab', '#/memory/1']]
+    },
+    {
+      id: 'seif',
+      initials: 'SH',
+      name: 'Seif Haytham',
+      alias: '',
+      username: 'SEIF-HAYTHAM',
+      github: 'https://github.com/SEIF-HAYTHAM',
+      badge: '',
+      focus: 'ALU & MiniOS Kernel Services',
+      summary: 'Designed the arithmetic core and MiniOS kernel synchronization.',
+      contributions: [
+        '32-bit Arithmetic Logic Unit (ALU)',
+        'RV32I ALU operation decoder',
+        'MiniOS kernel services & task synchronization',
+        'Forwarding & execution datapath testing'
+      ],
+      links: [['Single-cycle RTL', '#/rtl/1'], ['Forwarding', '#/forward/1'], ['MiniOS boot', '#/kernel/1']]
+    },
+    {
+      id: 'essmat',
+      initials: 'AE',
+      name: 'Abdelrahman Essmat',
+      alias: '',
+      username: 'abdelrahmanessmat10',
+      github: 'https://github.com/abdelrahmanessmat10',
+      badge: '',
+      focus: 'Fetch Path, Timer & Interrupts',
+      summary: 'Built instruction fetch hardware and preemptive timer traps.',
+      contributions: [
+        'Program Counter (PC) & redirect logic',
+        'Instruction memory & datapath multiplexers',
+        '64-bit CLINT machine timer (mtime / mtimecmp)',
+        'Machine-mode timer interrupts & trap handling'
+      ],
+      links: [['Timer interrupts', '#/timer/1'], ['SoC architecture', '#/soc/1'], ['Branch flush', '#/pipeline/1']]
+    },
+    {
+      id: 'allam',
+      initials: 'MA',
+      name: 'Mohamed Allam',
+      alias: '',
+      username: 'mohammedwagih2004-creator',
+      github: 'https://github.com/mohammedwagih2004-creator',
+      badge: '',
+      focus: 'Control Unit, ImmGen & UART',
+      summary: 'Built decode control hardware and the MiniOS serial console.',
+      contributions: [
+        'RV32I Immediate Generator (I/S/B/U/J formats)',
+        'Main control unit signal decoding',
+        'MiniOS virtual UART driver & interactive console',
+        'End-to-end simulator test coverage'
+      ],
+      links: [['GPIO & UART', '#/io/1'], ['Memory ops', '#/memory/1'], ['Troubleshooting', '#/support/1']]
+    }
+  ];
+
+  function avatarHtml(m) {
+    return `<span class="member-avatar" aria-hidden="true">${m.initials}<img src="https://github.com/${m.username}.png?size=128" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>`;
+  }
+
+  function renderTeamSection(container, opts = {}) {
+    const showCommunity = opts.showCommunity !== false;
+    let selectedId = opts.defaultId || 'ag';
+
+    const shell = document.createElement('div');
+    shell.className = 'team-shell';
+    shell.innerHTML = `
+      <div class="team-banner">
+        <h3>Made by the C7 Team</h3>
+        <span class="team-thanks-pill">Special thanks to <a href="https://github.com/abdulrahman-111" target="_blank" rel="noopener">AG</a> &amp; <a href="https://github.com/Ziad-7" target="_blank" rel="noopener">Z7</a> · Click any card for details</span>
+      </div>
+      <div class="team-cards" role="tablist" aria-label="C7 Team members"></div>
+      <div class="member-spotlight" role="tabpanel" aria-live="polite"></div>
+      ${showCommunity ? `<div class="pill-group" style="padding-top:2px">
+        <a class="cta" href="${PROJECT}" target="_blank" rel="noopener">☆ Star on GitHub</a>
+        <a class="pdf" href="https://github.com/Ziad-7/C7" target="_blank" rel="noopener">Original C7 repo ↗</a>
+        <a class="pdf" href="${ISSUE_URL}" target="_blank" rel="noopener">Report issue</a>
+        <a class="pdf" href="${PROJECT}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute</a>
+        <a class="pdf" href="${PROJECT}/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a>
+      </div>` : ''}`;
+
+    const cardsWrap = shell.querySelector('.team-cards');
+    const spotWrap = shell.querySelector('.member-spotlight');
+
+    function draw() {
+      const active = TEAM_MEMBERS.find(m => m.id === selectedId) || TEAM_MEMBERS[0];
+      cardsWrap.innerHTML = TEAM_MEMBERS.map(m => {
+        const sel = m.id === active.id;
+        return `<button type="button" class="member-card ${sel ? 'is-selected' : ''} ${m.badge ? 'is-featured' : ''}" role="tab" aria-selected="${sel}" data-member="${m.id}">
+          <div class="member-card-top">
+            ${avatarHtml(m)}
+            <div class="member-id">
+              <span class="member-name">${m.name}${m.alias ? ` · ${m.alias}` : ''}</span>
+              <span class="member-handle">@${m.username}</span>
+            </div>
+          </div>
+          ${m.badge ? `<span class="member-tag">${m.badge}</span>` : ''}
+          <div class="member-focus">${m.focus}</div>
+          <span class="member-cta">${sel ? 'Showing contribution ●' : 'View contribution ▸'}</span>
+        </button>`;
+      }).join('');
+
+      // Re-trigger subtle entrance animation
+      spotWrap.style.animation = 'none';
+      void spotWrap.offsetWidth;
+      spotWrap.style.animation = '';
+
+      spotWrap.innerHTML = `
+        <div class="spotlight-head">
+          <div class="spotlight-who">
+            ${avatarHtml(active)}
+            <div>
+              <h4>${active.name}${active.alias ? ` (${active.alias})` : ''}</h4>
+              <p>${active.summary}</p>
+            </div>
+          </div>
+          <a class="gh-handle btn-link" href="${active.github}" target="_blank" rel="noopener">GitHub · @${active.username} ↗</a>
+        </div>
+        <ul class="contrib-list">${active.contributions.map(c => `<li>${c}</li>`).join('')}</ul>
+        <div class="spotlight-links">
+          <a class="gh-primary btn-link" href="${active.github}" target="_blank" rel="noopener">Open GitHub profile ↗</a>
+          ${active.links.map(([label, href]) => `<a class="btn-link" href="${href}">Explore ${label} ›</a>`).join('')}
+        </div>`;
+    }
+
+    cardsWrap.onclick = e => {
+      const btn = e.target.closest('[data-member]');
+      if (!btn) return;
+      selectedId = btn.dataset.member;
+      draw();
+      cardsWrap.querySelector(`[data-member="${selectedId}"]`)?.focus();
+    };
+    cardsWrap.addEventListener('keydown', e => {
+      if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+      e.preventDefault();
+      const idx = TEAM_MEMBERS.findIndex(m => m.id === selectedId);
+      const next = (idx + (e.key === 'ArrowRight' ? 1 : -1) + TEAM_MEMBERS.length) % TEAM_MEMBERS.length;
+      selectedId = TEAM_MEMBERS[next].id;
+      draw();
+      cardsWrap.querySelector(`[data-member="${selectedId}"]`)?.focus();
+    });
+
+    draw();
+    container.innerHTML = '';
+    container.append(shell);
+  }
 
   function getReleasePanelHtml() {
     const pdfHref = window.C7_PDF_URL || '../docs/riscVisualizer.pdf';
@@ -798,74 +898,9 @@ shell      RUNNING   8</pre></div>`;
     }
 
     if (chapterId === 'people') {
-      const box = document.createElement('div');
-      box.className = 'lab-card';
-      const members = [
-        {
-          name: 'Abdelrahman Gomaa · AG',
-          github: 'https://github.com/abdulrahman-111',
-          handle: '@abdulrahman-111',
-          badge: 'Special thanks',
-          role: 'Branch logic, processor integration, five-stage Logisim & Verilog pipeline, Pipeline Lab, UART demo, and CPU benchmarks.',
-          links: [['Pipelined circuit', '#/pipeline/1'], ['Benchmarks', '#/results/1']]
-        },
-        {
-          name: 'Ziad Ahmed · Z7',
-          github: 'https://github.com/Ziad-7',
-          handle: '@Ziad-7',
-          badge: 'Special thanks',
-          role: 'Register file, data memory, extended single-cycle CPU, guided riscVisualizer app, pipeline history, GPIO controls, and sound effects.',
-          links: [['Single-cycle circuit', '#/single/1'], ['Controls & history', '#/controls/1']]
-        },
-        {
-          name: 'Seif Haytham',
-          github: 'https://github.com/SEIF-HAYTHAM',
-          handle: '@SEIF-HAYTHAM',
-          role: 'Arithmetic logic unit (ALU), ALU decoder, MiniOS kernel services, and task synchronization.',
-          links: [['Single-cycle RTL', '#/rtl/1'], ['MiniOS boot', '#/kernel/1']]
-        },
-        {
-          name: 'Abdelrahman Essmat',
-          github: 'https://github.com/abdelrahmanessmat10',
-          handle: '@abdelrahmanessmat10',
-          role: 'Program counter, instruction memory, multiplexers, machine timer, and interrupt handling.',
-          links: [['Timer interrupts', '#/timer/1'], ['System architecture', '#/soc/1']]
-        },
-        {
-          name: 'Mohamed Allam',
-          github: 'https://github.com/mohammedwagih2004-creator',
-          handle: '@mohammedwagih2004-creator',
-          role: 'Immediate generator, main control unit, MiniOS UART driver, interactive console, and simulator tests.',
-          links: [['Memory operations', '#/memory/1'], ['GPIO & UART', '#/io/1']]
-        }
-      ];
-      box.innerHTML = `<div class="lab-card-head">
-          <h3>Made by the C7 Team</h3>
-          <span class="team-thanks-pill">Special thanks to <a href="https://github.com/abdulrahman-111" target="_blank" rel="noopener">AG</a> &amp; <a href="https://github.com/Ziad-7" target="_blank" rel="noopener">Z7</a></span>
-        </div>
-        <div class="lab-output" style="font-size:13px">
-          The project grew out of a university computer architecture processor design by the <strong>C7 Team</strong>. Special thanks to <strong>Abdelrahman Gomaa (AG)</strong> and <strong>Ziad Ahmed (Z7)</strong> for connecting the hardware implementations to the interactive visualizer, guided lessons, and benchmarks.
-        </div>
-        <div class="team-grid">${members.map(m => `<div class="member ${m.badge ? 'member-featured' : ''}">
-          <div class="member-head">
-            <b>${m.name}</b>
-            ${m.badge ? `<span class="member-tag">${m.badge}</span>` : ''}
-          </div>
-          <a class="gh-handle btn-link" href="${m.github}" target="_blank" rel="noopener">GitHub · ${m.handle} ↗</a>
-          <div style="font-size:13px;color:var(--muted);line-height:1.45">${m.role}</div>
-          <div class="member-chapters">${m.links.map(([l, h]) => `<a href="${h}">${l}</a>`).join(' · ')}</div>
-        </div>`).join('')}</div>
-        <div class="pill-group" style="padding-top:4px">
-          <a class="cta" href="${PROJECT}" target="_blank" rel="noopener">☆ Star riscVisualizer on GitHub</a>
-          <a class="pdf" href="https://github.com/Ziad-7/C7" target="_blank" rel="noopener">Original C7 project ↗</a>
-          <a class="pdf" href="${ISSUE_URL}" target="_blank" rel="noopener">Report an issue</a>
-          <a class="pdf" href="${PROJECT}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute</a>
-          <a class="pdf" href="${PROJECT}/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a>
-        </div>`;
-      container.innerHTML = '';
-      container.append(box);
+      renderTeamSection(container, { showCommunity: true, defaultId: 'ag' });
     }
   }
 
-  window.C7_LABS = { CHAPTER_META, renderChapterWidget, getReleasePanelHtml, EXE_URL, ISSUE_URL };
+  window.C7_LABS = { CHAPTER_META, TEAM_MEMBERS, renderTeamSection, renderChapterWidget, getReleasePanelHtml, EXE_URL, ISSUE_URL };
 })();

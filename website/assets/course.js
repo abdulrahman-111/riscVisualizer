@@ -23,21 +23,21 @@
   function getStartSteps(opA, opB) {
     const sum = (opA + opB) | 0;
     return [
-      ['Fetch the instruction',
-        `The program counter (PC) supplies the address of the next instruction. Instruction memory returns the machine word for <code>add x3, x1, x2</code>.`,
-        'The processor adds four to the PC because every RV32I instruction occupies four bytes.', 'Why it matters'],
-      ['Decode the operands',
-        `Decode identifies ADD and reads the two source registers: <code>x1 = ${opA}</code> and <code>x2 = ${opB}</code>. The destination register is <code>x3</code>.`,
-        'Register numbers tell the CPU where to look; the numbers stored inside those registers are the operands.', 'Why it matters'],
-      ['Add the values',
-        `The arithmetic logic unit (ALU) receives <code>${opA}</code> and <code>${opB}</code> and produces the 32-bit sum <code>${sum}</code> for the EX/MEM register.`,
-        'A following instruction can use this result on the next clock via forwarding before x3 is written.', 'Why it matters'],
-      ['Pass through Memory',
-        `ADD does not access RAM. The Memory stage passes the ALU sum <code>${sum}</code> and destination <code>x3</code> straight through to Writeback.`,
-        'Only loads and stores use Memory for bus traffic; arithmetic instructions leave RAM untouched.', 'Common mistake'],
-      ['Write back to x3',
-        `Writeback selects the arithmetic result. On the rising clock edge, the register file writes <code>${sum}</code> into <code>x3</code> and the instruction retires.`,
-        `Check your result: x3 now holds ${sum}. Five independent instructions finish in 9 cycles because stages overlap.`, 'Check your result']
+      ['Fetch',
+        `PC reads <code>add x3, x1, x2</code> from instruction memory and computes <code>PC + 4</code>.`,
+        'Every RV32I instruction is 4 bytes wide.', 'Why it matters'],
+      ['Decode',
+        `Reads source registers <code>x1 = ${opA}</code> and <code>x2 = ${opB}</code>; targets destination <code>x3</code>.`,
+        'Register numbers select where to read; the stored values become the operands.', 'Why it matters'],
+      ['Execute',
+        `ALU adds <code>${opA} + ${opB} = ${sum}</code> and passes it into EX/MEM.`,
+        'Forwarding can supply this sum on the very next cycle.', 'Why it matters'],
+      ['Memory',
+        `ADD skips RAM and passes <code>${sum}</code> straight through to Writeback.`,
+        'Only loads and stores access data memory.', 'Watch out'],
+      ['Writeback',
+        `Commits <code>${sum}</code> to <code>x3</code> on the rising clock edge.`,
+        `x3 = ${sum}. Five independent instructions finish in 9 cycles via overlap.`, 'Check result']
     ];
   }
 
@@ -246,6 +246,12 @@
   // Slot <main id="main-content"> cleanly into .manual-pane (print CSS uses display: contents!)
   const manualPane = ui.querySelector('#manualPane');
   if (mainEl && manualPane) manualPane.appendChild(mainEl);
+
+  // Hydrate interactive clickable Team cards inside the Manual's #people section too
+  const manualTeamHost = document.getElementById('manualTeamHost');
+  if (manualTeamHost && LABS.renderTeamSection) {
+    LABS.renderTeamSection(manualTeamHost, { showCommunity: false, defaultId: 'ag' });
+  }
 
   const el = sel => ui.querySelector(sel);
   const search = el('#courseSearch');
@@ -927,14 +933,14 @@
       : c.querySelector('.kicker')?.textContent || '';
 
     const subtitle = isIntro
-      ? 'Explore the C7 processor in your browser. The Windows app includes ten offline lessons.'
+      ? 'Interactive RV32I lab · 10 offline lessons in the Windows app.'
       : isPipeLab
-      ? 'LW loads 42 into x3. The next instruction, ADD x4, x3, x2, needs that value immediately.'
+      ? 'LW loads 42 into x3; ADD x4, x3, x2 needs it immediately.'
       : mode === 'quiz-review'
-      ? 'Review your first-attempt results, explanations, and links back to each lesson.'
+      ? 'First-attempt score, explanations, and lesson links.'
       : mode === 'quiz'
-      ? 'Test your intuition on RV32I execution, load-use stalls, and instruction scheduling.'
-      : step ? '' : 'Explore the interactive control below, then check the expected values.';
+      ? 'Five quick checks on RV32I execution, stalls, and scheduling.'
+      : '';
 
     let mediaHtml = '';
     if (isIntro) {
@@ -979,22 +985,22 @@
     const meta = LABS.CHAPTER_META[cid];
     const done = mode === 'chapter' && isChapterCompleted(cid);
     const actionBlock = mode === 'chapter' && meta
-      ? `<div class="action-box"><span class="box-label">Try &amp; verify</span><div>${meta.prompt}</div><div style="margin-top:4px;color:var(--mint)"><strong>Expected:</strong> ${meta.check}</div></div>`
+      ? `<div class="action-box"><span class="box-label">Try &amp; check</span><div>${meta.prompt}</div><div style="margin-top:4px;color:var(--mint)"><strong>Check:</strong> ${meta.check}</div></div>`
       : '';
 
     el('#lesson').innerHTML = `<div class="count">
         <span>${mode === 'quiz-review' ? 'Summary' : `Step ${step + 1} of ${steps.length}`}</span>
-        <span class="badge">${mode.startsWith('quiz') ? 'Practice' : isIntro ? 'Concept' : isPipeLab ? 'Cycle trace' : 'Guided lab'}</span>
+        <span class="badge">${mode.startsWith('quiz') ? 'Quiz' : isIntro ? 'Concept' : isPipeLab ? 'Cycle trace' : 'Lab'}</span>
       </div>
-      <h2>${mode === 'quiz-review' ? 'Targeted review' : stepTitle}</h2>
+      <h2>${mode === 'quiz-review' ? 'Answer recap' : stepTitle}</h2>
       ${actionBlock}
-      ${mode === 'quiz' ? '<p>Select an answer to see immediate feedback. You can skip items and review all answers at the end.</p>'
-        : mode === 'quiz-review' ? '<p>Reopen any question from the recap or jump straight to the matching chapter to revisit the hardware signal.</p>'
+      ${mode === 'quiz' ? '<p>Pick an answer for instant feedback, or skip and review at the end.</p>'
+        : mode === 'quiz-review' ? '<p>Reopen any item or jump straight to its chapter.</p>'
         : stepCopy}
-      ${stepInsight && !mode.startsWith('quiz') ? `<div class="insight ${calloutTitle === 'Common mistake' ? 'caution' : ''}"><b>${calloutTitle || 'Why it matters'}</b>${stepInsight}</div>` : ''}
+      ${stepInsight && !mode.startsWith('quiz') ? `<div class="insight ${calloutTitle === 'Watch out' ? 'caution' : ''}"><b>${calloutTitle || 'Why it matters'}</b>${stepInsight}</div>` : ''}
       ${mode === 'chapter' ? `<div class="lesson-foot">
         <a href="#${cid}">Open in manual</a>
-        <button type="button" id="toggleDone" class="complete-toggle" aria-pressed="${done}">${done ? '✓ Chapter completed' : 'Mark chapter complete'}</button>
+        <button type="button" id="toggleDone" class="complete-toggle" aria-pressed="${done}">${done ? '✓ Completed' : 'Mark complete'}</button>
       </div>` : ''}`;
 
     el('#goals').innerHTML = mode === 'quiz-review'

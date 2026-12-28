@@ -133,6 +133,8 @@
   table { font: 10pt/1.32 Arial; margin: 4mm 0; width: 100%; border-top: 1pt solid #111; display: table; }
   td, th, .member { border-color: #aaa; padding: 7px 6px; }
   th { background: #efefef; }
+  .team-interactive { display: none !important; }
+  body.js-unified #people .team-print-only { display: block !important; }
   .team-grid { display: block; }
   .team-grid .member { border: 0; border-bottom: 1px solid #aaa; border-radius: 0; padding: 10px 0; background: none; }
   .gh-handle { border: 0; background: none; padding: 0; color: #333; font-size: 9pt; }
