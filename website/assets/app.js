@@ -1,71 +1,28 @@
-/* Shared data, synced theme, manual navigation, code copy, and upgraded lightbox */
+/* Shared data, synced theme, manual navigation, code copy, scroll-spy, and lightbox */
 (() => {
   const q = (s, root = document) => root.querySelector(s);
   const all = (s, root = document) => [...root.querySelectorAll(s)];
 
-  // Single source of truth for Pipeline Lab & Manual trace (cycles 5-7)
+  // Cycle 5-7 trace data for Chapter 2.1 inline trace widget
   const TRACE_DATA = [
     {
       cycle: 5,
       stages: ['ADDI', 'ADD', 'LW', 'SW', 'ADDI'],
-      phase: 'Detect the dependency',
-      tag: 'Cycle 5 · Dependency detected',
-      signals: [
-        { label: 'Program counter (PC)', value: 'Hold PC next cycle', warn: true },
-        { label: 'Execute (EX)', value: 'LW computes address', warn: false },
-        { label: 'Load data (x3)', value: 'Pending in RAM', warn: true }
-      ],
-      question: 'Can ADD use x3 yet?',
-      observation: 'LW has computed the memory address (0x80000100), not the loaded word. The hazard detector holds IF and ID and schedules a bubble in EX.',
       explain: 'The load computes its address. Hold ADD in Decode for one clock edge.'
     },
     {
       cycle: 6,
       stages: ['ADDI', 'ADD', 'Bubble', 'LW', 'SW'],
-      phase: 'Hold ADD for one cycle',
-      tag: 'Cycle 6 · ADD stalled',
-      signals: [
-        { label: 'Program counter (PC)', value: 'Held (pcWrite = 0)', warn: true },
-        { label: 'Execute (EX)', value: 'Bubble (empty slot)', warn: true },
-        { label: 'Load data (x3)', value: 'RAM → 42 in MEM', warn: false }
-      ],
-      question: 'Which instruction is waiting?',
-      observation: 'ADD stays in Decode for one extra cycle while an empty slot (bubble) enters Execute. Meanwhile LW reads 42 from RAM in Memory.',
       explain: 'The PC holds. The load reads 42 from RAM while Execute holds an empty bubble.'
     },
     {
       cycle: 7,
       stages: ['Next', 'ADDI', 'ADD', 'Bubble', 'LW'],
-      phase: 'Forward the loaded value',
-      tag: 'Cycle 7 · Forwarded 42 → EX',
-      signals: [
-        { label: 'Program counter (PC)', value: 'Advance (pcWrite = 1)', warn: false },
-        { label: 'Execute (EX)', value: '42 + 42 = 84', warn: false },
-        { label: 'Load data (x3)', value: 'WB → EX bypass (42)', warn: false }
-      ],
-      question: 'Where does 42 come from?',
-      observation: 'A WB-to-EX forwarding path supplies 42 directly to the adder (before x3 finishes writing to the register file). Execute produces 84.',
       explain: 'Writeback forwards 42 to Execute. The adder computes 42 + 42 = 84; writeback updates x4 two cycles later.'
     }
   ];
 
-  // Single source of truth for Measured Benchmarks & Projected FPGA timing
-  const BENCHMARK_DATA = {
-    workloads: [
-      { id: 'independent', name: 'Independent ADDI', short: 'Independent', retired: 61, single: 61, pipe: 65, cpi: 1.066, ipc: 0.938, stalls: 0, taken: 0 },
-      { id: 'dependent', name: 'Dependent ADDI chain', short: 'Dependent', retired: 61, single: 61, pipe: 65, cpi: 1.066, ipc: 0.938, stalls: 0, taken: 0 },
-      { id: 'countdown', name: 'Branch countdown', short: 'Countdown', retired: 514, single: 514, pipe: 1028, cpi: 2.000, ipc: 0.500, stalls: 0, taken: 255 },
-      { id: 'immediate', name: 'Immediate sum (load-use)', short: 'Immediate', retired: 1283, single: 1283, pipe: 2053, cpi: 1.600, ipc: 0.625, stalls: 256, taken: 255 },
-      { id: 'scheduled', name: 'Scheduled sum (reordered)', short: 'Scheduled', retired: 1283, single: 1283, pipe: 1797, cpi: 1.401, ipc: 0.714, stalls: 0, taken: 255 }
-    ],
-    presets: [
-      { label: 'Equal clock · 25 MHz / 25 MHz', singleMHz: 25, pipeMHz: 25, note: 'Same clock frequency (40.00 ns each). Single-cycle wins because CPI = 1.' },
-      { label: 'Fixed 2× clock · 25 MHz / 50 MHz', singleMHz: 25, pipeMHz: 50, note: '40.00 ns vs 20.00 ns. Supported by all three default-router ECP5 seeds with margin.' },
-      { label: 'Median routed · 25.93 MHz / 58.44 MHz', singleMHz: 1000 / 38.569, pipeMHz: 1000 / 17.111, note: 'Lattice ECP5-25K (CABGA381-6) static timing medians: 38.569 ns vs 17.111 ns.' }
-    ]
-  };
-
-  // Search synonyms shared across Lab and Manual
+  // Search synonyms shared across sidebar filter and Command Palette
   const SYNONYMS = {
     stall: ['bubble', 'interlock', 'hazard', 'hold', 'wait', 'load-use'],
     bubble: ['stall', 'interlock', 'nop', 'empty'],
@@ -97,7 +54,7 @@
     return [...expanded];
   }
 
-  // Safe storage wrapper (works even when storage is blocked)
+  // Safe storage wrapper (works even when localStorage is blocked)
   const memoryStore = new Map();
   let storageAvailable = true;
   try {
@@ -128,7 +85,6 @@
     }
   };
 
-  // Synced Light / Dark theme across Lab and Manual
   function applyTheme(mode) {
     const isLight = mode === 'light';
     document.documentElement.classList.toggle('light', isLight);
@@ -150,7 +106,6 @@
   const manualThemeBtn = q('#manualTheme');
   if (manualThemeBtn) manualThemeBtn.onclick = toggleTheme;
 
-  // Clipboard helper with graceful fallback
   async function copyText(text, btn, doneLabel = 'Copied') {
     const orig = btn.dataset.origLabel || btn.textContent;
     btn.dataset.origLabel = orig;
@@ -181,7 +136,6 @@
     }, 1800);
   }
 
-  // Wrap <pre> blocks in manual with copy buttons
   function enhanceCodeBlocks(root = document) {
     all('pre', root).forEach(pre => {
       if (pre.parentElement && pre.parentElement.classList.contains('code-wrap')) return;
@@ -199,96 +153,10 @@
     });
   }
 
-  // Manual sidebar, search, section return links & pagers
-  const side = q('#manual-sidebar');
-  const menuBtn = q('#menu');
   const sections = all('main section');
   const navLinks = all('#manual-sidebar nav a');
-  const manualSearch = q('#manualSearch');
-  const manualClear = q('#manualClear');
-  const manualEmpty = q('#manualEmpty');
-  const manualReset = q('#manualReset');
 
-  if (menuBtn && side) {
-    menuBtn.onclick = () => {
-      const open = side.classList.toggle('open');
-      menuBtn.setAttribute('aria-expanded', String(open));
-    };
-    side.onclick = e => {
-      if (e.target.closest('a')) {
-        side.classList.remove('open');
-        menuBtn.setAttribute('aria-expanded', 'false');
-      }
-    };
-  }
-
-  function filterManual() {
-    if (!manualSearch) return;
-    const raw = manualSearch.value.trim();
-    if (manualClear) manualClear.hidden = !raw;
-    const terms = expandTerms(raw);
-    let shown = 0;
-    navLinks.forEach((a, i) => {
-      const hay = (a.textContent + ' ' + sections[i].textContent).toLowerCase();
-      const match = !terms.length || terms.some(t => hay.includes(t));
-      a.hidden = !match;
-      if (match) shown++;
-    });
-    if (manualEmpty) manualEmpty.hidden = shown > 0;
-  }
-
-  if (manualSearch) {
-    manualSearch.oninput = filterManual;
-    manualSearch.addEventListener('keydown', e => {
-      if (e.key === 'Escape') {
-        if (manualSearch.value) {
-          manualSearch.value = '';
-          filterManual();
-        } else if (side) {
-          side.classList.remove('open');
-          menuBtn?.setAttribute('aria-expanded', 'false');
-          manualSearch.blur();
-        }
-      } else if (e.key === 'Enter') {
-        const first = navLinks.find(a => !a.hidden);
-        if (first) first.click();
-      }
-    });
-  }
-  if (manualClear) {
-    manualClear.onclick = () => { manualSearch.value = ''; filterManual(); manualSearch.focus(); };
-  }
-  if (manualReset) {
-    manualReset.onclick = () => { manualSearch.value = ''; filterManual(); manualSearch.focus(); };
-  }
-
-  // Return-to-lab URL synced with exact saved lab route or currently visible manual chapter
-  function getReturnLabHash(fallbackChapterId) {
-    try {
-      const saved = sessionStorage.getItem('c7_last_lab_hash');
-      if (saved && saved.startsWith('#/')) {
-        if (!fallbackChapterId || saved.startsWith('#/' + fallbackChapterId + '/')) return saved;
-        return saved;
-      }
-    } catch {}
-    return '#/' + (fallbackChapterId || 'start') + '/1';
-  }
-
-  function syncReturnLinks(currentId) {
-    const target = getReturnLabHash(currentId);
-    const headLab = q('#returnToLab');
-    const sideLab = q('#sidebarLab');
-    const saved = (() => { try { return sessionStorage.getItem('c7_last_lab_hash'); } catch { return ''; } })();
-    if (headLab) {
-      headLab.href = saved || ('#/' + (currentId || 'start') + '/1');
-      headLab.textContent = saved ? '← Return to lab' : 'Lab';
-    }
-    if (sideLab) {
-      sideLab.href = saved || ('#/' + (currentId || 'start') + '/1');
-    }
-  }
-
-  // Enhance each manual section with Launch-in-Lab pill, Copy link, heading anchors, and Prev/Next cards
+  // Enhance each manual section with Copy link, h3 anchor IDs, scroll reveal, and Prev/Next cards
   sections.forEach((sec, idx) => {
     const kicker = sec.querySelector('.kicker');
     if (kicker) {
@@ -298,30 +166,23 @@
       bar.appendChild(kicker);
       const actions = document.createElement('div');
       actions.className = 'section-actions';
-      const openLab = document.createElement('a');
-      openLab.className = 'lab-launch-pill';
-      openLab.href = '#/' + sec.id + '/1';
-      openLab.textContent = 'Launch in Interactive Lab ▸';
       const copySec = document.createElement('button');
       copySec.type = 'button';
-      copySec.textContent = 'Copy link';
+      copySec.textContent = 'Copy section link';
       copySec.onclick = () => {
         const url = location.href.split('#')[0] + '#' + sec.id;
         copyText(url, copySec, 'Link copied');
       };
-      actions.append(openLab, copySec);
+      actions.append(copySec);
       bar.appendChild(actions);
     }
 
-    // Assign stable IDs to h3 headings for "On this page" mini-TOC
     all('h3', sec).forEach((h, hIdx) => {
       if (!h.id) h.id = `${sec.id}-h-${hIdx}`;
     });
 
-    // Mark figures, tables, and callouts for subtle scroll reveal
     all('figure, .trace, .abstract', sec).forEach(node => node.classList.add('reveal'));
 
-    // Add Previous / Next chapter navigation cards before footer
     const footer = sec.querySelector('footer');
     if (footer) {
       const pager = document.createElement('div');
@@ -331,15 +192,15 @@
       pager.innerHTML =
         (prev ? `<a class="prev-card" href="#${prev.id}"><span class="pager-dir">‹ Previous chapter</span><span class="pager-title">${navLinks[idx - 1].lastChild.textContent}</span></a>` : '<span></span>') +
         (next ? `<a class="next-card" href="#${next.id}"><span class="pager-dir">Next chapter ›</span><span class="pager-title">${navLinks[idx + 1].lastChild.textContent}</span></a>`
-              : `<a class="next-card" href="#/quiz/1"><span class="pager-dir">Knowledge check ›</span><span class="pager-title">Take the 5-question quiz</span></a>`);
+              : `<a class="next-card" href="#start"><span class="pager-dir">Back to top ›</span><span class="pager-title">1.1 Introduction</span></a>`);
       sec.insertBefore(pager, footer);
     }
   });
 
   enhanceCodeBlocks(q('main'));
 
-  // Unified Manual Shell: scroll-spy, reading progress bar, right-side "On this page" TOC & reveal observer
-  let manualState = {
+  // Manual scroll-spy, reading progress bar, right-side "On this page" TOC & reveal observer
+  const manualState = {
     pane: null,
     toc: null,
     progressFill: null,
@@ -352,6 +213,7 @@
     if (!manualState.toc || !sec) return;
     const title = sec.querySelector('h1')?.textContent || sec.id;
     const headings = all('h3', sec);
+    const pdfUrl = window.C7_PDF_URL || '../docs/riscVisualizer.pdf';
     const linksHtml = headings.length
       ? headings.map(h => `<a href="#${h.id}" data-toc-target="${h.id}">${h.textContent}</a>`).join('')
       : `<a href="#${sec.id}" data-toc-target="${sec.id}">Overview</a>`;
@@ -360,7 +222,7 @@
       <div class="toc-chapter-name">${title}</div>
       <nav class="toc-links" aria-label="On this page">${linksHtml}</nav>
       <div class="toc-actions">
-        <a class="toc-lab-btn" href="#/${sec.id}/1">Open in Interactive Lab ▸</a>
+        <a class="toc-lab-btn" href="${pdfUrl}">↓ PDF manual (24 pp.)</a>
         <button type="button" data-scroll-top="1">↑ Back to top</button>
       </div>`;
   }
@@ -373,7 +235,6 @@
     if (progressFill) progressFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
     if (backTopBtn) backTopBtn.hidden = pane.scrollTop < 320;
 
-    // Determine currently active section inside manual pane
     const paneTop = pane.getBoundingClientRect().top;
     const visibleSections = sections.filter(s => getComputedStyle(s).display !== 'none');
     const current = visibleSections.filter(s => s.getBoundingClientRect().top - paneTop <= 130).pop() || visibleSections[0];
@@ -386,7 +247,6 @@
       if (onActiveChange) onActiveChange(current.id);
     }
 
-    // Highlight active h3 in right-side TOC
     if (manualState.toc) {
       const hs = all('h3', current);
       const activeH = hs.filter(h => h.getBoundingClientRect().top - paneTop <= 150).pop() || hs[0];
@@ -418,7 +278,6 @@
       backTopBtn.onclick = () => pane.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Scroll reveal observer
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const revealEls = all('.reveal', pane);
     if (reduceMotion || typeof IntersectionObserver === 'undefined') {
@@ -461,17 +320,7 @@
     });
   }
 
-  function updateManualActive() {
-    if (manualState.pane) { refreshManualScroll(); return; }
-    if (!document.body.classList.contains('reading')) return;
-    const current = sections.filter(s => s.getBoundingClientRect().top <= 145).pop() || sections[0];
-    navLinks.forEach(a => a.classList.toggle('active', a.hash === '#' + current.id));
-    syncReturnLinks(current.id);
-  }
-  addEventListener('scroll', updateManualActive, { passive: true });
-  updateManualActive();
-
-  // Upgraded Lightbox Dialog with Fit, Actual size, Zoom +/-, Open Original, Error Retry & Focus Return
+  // Lightbox Image Viewer
   const modal = q('#lightbox');
   const photo = q('#dlgImg');
   const dlgCaption = q('#dlgCaption');
@@ -540,7 +389,6 @@
     if (e.key === '0') { e.preventDefault(); zoomFitBtn?.click(); }
   });
 
-  // Wire manual .zoom links
   all('main .zoom').forEach(a => {
     a.onclick = e => {
       e.preventDefault();
@@ -549,7 +397,7 @@
     };
   });
 
-  // Reading view inline trace widget (Chapter 2.1 in manual)
+  // Inline trace widget in Chapter 2.1
   function showManualTrace(n) {
     const item = TRACE_DATA.find(t => t.cycle === n) || TRACE_DATA[1];
     const slots = q('#slots');
@@ -570,10 +418,8 @@
     all('.reveal').forEach(el => el.classList.add('in-view'));
   });
 
-  // Expose shared helpers for course.js, processor.js, and labs.js
   window.C7 = {
     TRACE_DATA,
-    BENCHMARK_DATA,
     SYNONYMS,
     expandTerms,
     store,
@@ -582,8 +428,6 @@
     copyText,
     enhanceCodeBlocks,
     openLightbox,
-    syncReturnLinks,
-    updateManualActive,
     initManualShell,
     scrollToManualSection,
     refreshManualScroll,
