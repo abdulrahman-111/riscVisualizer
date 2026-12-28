@@ -1,0 +1,13 @@
+name: RTL tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y iverilog
+      - run: python3 benchmarks/comparison/run.py
+      - run: python3 benchmarks/run.py --all

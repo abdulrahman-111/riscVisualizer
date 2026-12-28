@@ -1,0 +1,114 @@
+# riscVisualizer
+
+Explore a 32-bit RISC-V processor one clock cycle at a time. Follow an instruction through five stages, see why a load makes the next instruction wait, and measure how rearranging two instructions changes the run time of a loop.
+
+**[Download ZIP](https://github.com/abdulrahman-111/riscVisualizer/archive/refs/heads/main.zip)** · [Studio controls](Hardware/Visualizer/README.md) · [Circuit files](Hardware/Logisim/) · [Benchmark results](benchmarks/comparison/) · [Contribute](CONTRIBUTING.md)
+
+The desktop app is called **C7 Studio**. C7 is the teaching processor behind the visualizer. The app reads signals from a Verilator simulation of the processor and its peripherals. You can also explore the circuits in Logisim or run the Verilog tests independently.
+
+| I want to… | Start here | What I need |
+|---|---|---|
+| Teach or explore a lesson | [C7-Studio.cmd](C7-Studio.cmd) | Windows 10 or 11 x64, with a writable folder |
+| Trace wires and clock a circuit | [Logisim walkthrough](#open-a-circuit-in-logisim) | Logisim-evolution 5.0.0 |
+| Read the hardware design | [Single-cycle CPU](Hardware/Single_cycle_RTL/cpu.v) · [Pipeline guide](Hardware/PipeLined_RTL/PIPELINE.md) | Text editor |
+| Compare CPU performance | [Experiments](#run-the-benchmarks) | Python 3.10+ and Icarus Verilog with `vvp` |
+| Explore interrupts and devices | [Virtual board and memory map](Hardware/SoC/README.md) | Studio or an RTL simulator |
+
+## Start your first lesson
+
+1. Extract the whole ZIP. Alternatively, run `git clone https://github.com/abdulrahman-111/riscVisualizer.git` and open the resulting folder.
+2. Double-click **C7-Studio.cmd**. Keep the console open. The first launch extracts the included Python and Tk runtime. Lessons work offline without installing a compiler or Python packages.
+3. Press **Enter**. Choose **Load-use stall**, select **Guided**, then use **Next checkpoint**. The program loads 42 into register x3 and immediately needs it for an addition.
+4. At cycle **5**, inspect **Logic**. The load has calculated an address. Its data is still in memory. Predict what would happen if the addition used that address as its operand.
+5. At cycle **6**, fetch and decode hold their instructions. Execute gets an empty slot called a *bubble*. At cycle **7**, the loaded value reaches the adder through a forwarding path. Finish the lesson and check **x4 = 84** and **one stall**.
+
+Try **Data forwarding** next. Why can the adder take both operands from earlier instructions at cycle 4 without a stall? Compare the time when an arithmetic result becomes available with the time when a load returns data.
+
+### Choose a classroom exercise
+
+| Lesson | Question to investigate | Check your work |
+|---|---|---|
+| Five-instruction warmup | How many clocks do five independent instructions need? | 9 clocks |
+| Pipeline fundamentals | How quickly can the CPU add 32 squares? | 64 instructions in 68 clocks, x2 = 11,440 |
+| Branch flush | What happens to the two instructions after a taken branch? | x6 = 1, x7 = 0 |
+| Memory operations | Which bytes change after a partial store? | Word at 0x80000104 = 0x80FE00FE |
+| UART discussion | How does the serial port encode C? | 0x43, binary 01000011 |
+| GPIO board | Can the LEDs mirror the input switches? | 0xA5 |
+| Timer interrupt | Where does execution resume after the handler? | x8 reaches 8 |
+| MiniOS boot | Can a timer interrupt running software? | Shell prompt and advancing ticks |
+
+Use **Manual** for single steps. **Right** advances the clock, **Left** reviews history, **Space** runs or pauses outside the terminal, and **R** resets. Returning to Guided replays the selected checkpoint. See the [complete Studio guide](Hardware/Visualizer/README.md) for breakpoints, custom programs, keyboard controls and the original Classic viewer.
+
+### Read a pipeline trace
+
+Each row follows one instruction through fetch (IF), decode (ID), execute (EX), memory (MEM) and writeback (WB). In this example a branch depends on a load. It waits one cycle for x4, then redirects fetch. The two younger instructions are discarded before they can change processor state.
+
+![A load followed by a dependent taken branch. Execute is empty in cycles 4, 6 and 7.](docs/pipeline-timing.png)
+
+### Run your own program
+
+Save these four lines as `add.hex` in a plain text editor and select **Load HEX** in Studio. Step until x3 becomes **19**. The last instruction loops forever, so pause manually.
+
+```text
+00c00093
+00700113
+002081b3
+0000006f
+```
+
+The first two words put 12 and 7 in x1 and x2. The third adds them. Studio loads up to 32,768 words at address `0x80000000`. Use a hexadecimal word per line. [Example programs](Hardware/Visualizer/programs/) include commented assembly. The Logisim images below use a different header and start address.
+
+## Open a circuit in Logisim
+
+Download [Logisim-evolution](https://github.com/logisim-evolution/logisim-evolution/releases). All supplied circuits were saved with version 5.0.0. Open the entry file from the extracted folder and keep its companion circuits beside it.
+
+| Design | Open | Program |
+|---|---|---|
+| Single-cycle | [Main.circ](Hardware/Logisim/Ag/SingleCycle/Main.circ) | [Integration image](Hardware/Logisim/Ag/SingleCycle/rv32i_cpu_integration.hex) |
+| Five-stage pipeline | [Main.circ](Hardware/Logisim/Ag/Pipelined/Main.circ) | [Comprehensive image](Hardware/Logisim/Ag/Pipelined/RV32I_Comprehensive_Test.hex) |
+| Z7 alternative design | [CPU.circ](Hardware/Logisim/Z7/CPU.circ) | [Test image](Hardware/Logisim/Z7/test_program.hex) |
+
+Find the instruction ROM inside the instruction memory circuit. Right-click the ROM, choose **Load Image**, select the matching file, reset the CPU and advance the clock manually. Start with the [single-cycle assembly](Hardware/Logisim/Ag/SingleCycle/text.asm). Follow the first three instructions and look for x3 = 15. For the pipeline, compare the final registers with the [reference values](Hardware/Logisim/Ag/Pipelined/RV32I_Expected_Final_Values.md). The reference describes the expected PASS loop, not a verified circuit run.
+
+## Run the benchmarks
+
+From the repository root, with `python`, `iverilog` and `vvp` on PATH, run the following commands. Use `python3` if that is your Python command. The scripts use the standard library.
+
+```sh
+python benchmarks/comparison/run.py
+python benchmarks/run.py
+python benchmarks/run.py --all
+```
+
+The first command runs five matched programs on each standalone CPU. The second runs the original sum benchmark. The third includes that benchmark and 38 additional CPU and system-on-chip testbenches. A failure stops the script. The MiniOS test takes longer than the small instruction tests.
+
+| Program | Instructions retired | Single-cycle clocks | Pipeline clocks | Pipeline load stalls |
+|---|---:|---:|---:|---:|
+| Independent additions | 61 | 61 | 65 | 0 |
+| Dependent additions | 61 | 61 | 65 | 0 |
+| Branch countdown | 514 | 514 | 1,028 | 0 |
+| Sum with immediate load use | 1,283 | 1,283 | 2,053 | 256 |
+| Sum with scheduled decrement | 1,283 | 1,283 | 1,797 | 0 |
+
+**Try explaining the last two rows.** Both programs sum 1 through 256 and leave 32,896 in x2. The scheduled version moves an independent decrement between the load and the addition. That saves one cycle per iteration. Pipeline cycles per instruction (CPI) fall from 1.600 to 1.401. Inspect the [testbench](benchmarks/comparison/comparison_tb.v) to see the two instruction orders.
+
+Elapsed time depends on both cycle count and clock period. The [comparison report](benchmarks/comparison/README.md) separates measured simulation counts from projected FPGA timing. The scripts reproduce cycle counts only. Studio's five-cycle serial illustration uses a different baseline from the single-cycle RTL tested here.
+
+## How the pieces fit together
+
+- The two standalone CPUs have separate 64-word instruction memories. Compile them separately because they share module names. Each has a `testbenches` directory with a Questa script.
+- The [SoC](Hardware/SoC/) reuses pipeline modules through [rtl.f](Hardware/SoC/rtl.f) and adds 128 KiB of shared RAM, a serial port, GPIO and a timer. Its MiniOS test uses the packaged Studio image and matching trace symbols. The full kernel sources live in [C7](https://github.com/Ziad-7/C7/tree/6b0343d3e712a0ac143a8c4d9f9c1637a0e74318/Software).
+- Studio uses its own [RTL snapshot](Hardware/Visualizer/simulator/rtl/) and compiled Windows engine. Changes to Logisim or the standalone Verilog files do not update the app. See [development instructions](CONTRIBUTING.md) for rebuilding and testing.
+- These are teaching models with selected RV32I and machine-mode features. The tests cover specific programs and behaviors. Full ISA certification and physical FPGA validation are outside their scope.
+
+## Troubleshooting
+
+- **Studio closes immediately** — run `.\C7-Studio.cmd` from PowerShell to see the error. Check that you extracted the entire archive to a writable folder and that `Hardware/Visualizer/bin` is present.
+- **Missing simulator command** — verify that `iverilog -V` and `vvp -V` work in the terminal running Python. The bundled Studio runtime is separate from these tools.
+- **Wrong program or missing library** — use the image paired with your circuit and preserve filenames, including spaces. Studio expects raw Verilog words. Logisim images begin with `v2.0 raw`.
+
+## Credits and license
+
+Derived from the [C7 computer architecture project](https://github.com/Ziad-7/C7/tree/6b0343d3e712a0ac143a8c4d9f9c1637a0e74318). Hardware and visualization contributions by Abdulrahman Gomaa and Ziad. The wider C7 team includes Seif_Haytham, abdelrahmanessmat10 and mohammedwagih2004-creator.
+
+Original project work is available under the [MIT License](LICENSE). You can use, modify and share it in courses, workshops and independent projects. Keep the copyright and license notice with copies. Bundled third-party components retain [their own licenses](THIRD_PARTY.md).

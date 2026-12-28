@@ -1,0 +1,12 @@
+build/
+work/
+__pycache__/
+*.vvp
+*.vcd
+*.fst
+*.wlf*
+transcript
+vsim_stacktrace.vstf
+*.zip.tmp
+.DS_Store
+Thumbs.db

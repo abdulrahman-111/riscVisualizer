@@ -1,0 +1,19 @@
+// Hardware smoke image: emit 'C', set the GPIO output to 7, poll for incoming bytes and echo them.
+100000b7
+04300113
+00208023
+100100b7
+00700113
+0020a023
+100000b7
+0050c103 // lbu x2,5(x1)
+00117113 // andi x2,x2,1
+fe010ce3 // beq x2,x0,-8
+0000c183 // lbu x3,0(x1)
+0050c103
+02017113
+fe010ce3
+00308023 // sb x3,0(x1)
+fe1ff06f // jal x0,-32
+@7fff
+00000000

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<project source="5.0.0" version="1.0">
+  This file is intended to be loaded by Logisim-evolution v5.0.0(https://github.com/logisim-evolution/).
+
+  <lib desc="#Wiring" name="0">
+    <tool name="Splitter">
+      <a name="appear" val="center"/>
+    </tool>
+    <tool name="Pin">
+      <a name="appearance" val="classic"/>
+    </tool>
+    <tool name="Constant">
+      <a name="value" val="0xc"/>
+      <a name="width" val="4"/>
+    </tool>
+  </lib>
+  <lib desc="#Gates" name="1"/>
+  <lib desc="#Plexers" name="2"/>
+  <lib desc="#Arithmetic" name="3"/>
+  <lib desc="#FPArithmetic" name="4"/>
+  <lib desc="#Memory" name="5"/>
+  <lib desc="#I/O" name="6"/>
+  <lib desc="#TTL" name="7"/>
+  <lib desc="#TCL" name="8"/>
+  <lib desc="#Base" name="9"/>
+  <lib desc="#BFH-Praktika" name="10"/>
+  <lib desc="#Input/Output-Extra" name="11"/>
+  <lib desc="#Soc" name="12"/>
+  <main name="PC"/>
+  <options>
+    <a name="gateUndefined" val="ignore"/>
+    <a name="simlimit" val="1000"/>
+    <a name="simrand" val="0"/>
+  </options>
+  <mappings>
+    <tool map="Button2" name="Poke Tool"/>
+    <tool map="Button3" name="Menu Tool"/>
+    <tool map="Ctrl Button1" name="Menu Tool"/>
+  </mappings>
+  <toolbar>
+    <tool name="Poke Tool"/>
+    <tool name="Edit Tool"/>
+    <tool name="Wiring Tool"/>
+    <tool name="Text Tool"/>
+    <tool name="Image"/>
+    <sep/>
+    <tool name="Pin"/>
+    <tool name="Pin">
+      <a name="facing" val="west"/>
+      <a name="type" val="output"/>
+    </tool>
+    <sep/>
+    <tool name="NOT Gate"/>
+    <tool name="AND Gate"/>
+    <tool name="OR Gate"/>
+    <tool name="XOR Gate"/>
+    <tool name="NAND Gate"/>
+    <tool name="NOR Gate"/>
+    <sep/>
+    <tool name="D Flip-Flop"/>
+    <tool name="Register"/>
+  </toolbar>
+  <circuit name="PC">
+    <a name="appearance" val="custom"/>
+    <a name="circuit" val="PC"/>
+    <a name="circuitnamedboxfixedsize" val="true"/>
+    <a name="simulationFrequency" val="1.0"/>
+    <appear>
+      <text dominant-baseline="central" font-family="SansSerif" font-size="10" text-anchor="middle" x="137" y="69">PC</text>
+      <rect fill="#ffffff" height="80" stroke="#000000" stroke-width="2" width="100" x="50" y="50"/>
+      <text dominant-baseline="central" font-family="SansSerif" font-size="10" text-anchor="middle" x="85" y="69">BranchTarget</text>
+      <text dominant-baseline="central" font-family="SansSerif" font-size="10" text-anchor="middle" x="125" y="109">PCplus4</text>
+      <text dominant-baseline="central" font-family="SansSerif" font-size="10" text-anchor="middle" x="121" y="121">reset</text>
+      <text dominant-baseline="central" font-family="SansSerif" font-size="10" text-anchor="middle" x="69" y="109">PCsrc</text>
+      <text dominant-baseline="central" font-family="SansSerif" font-size="10" text-anchor="middle" x="80" y="121">clk</text>
+      <text dominant-baseline="central" font-family="SansSerif" font-size="10" text-anchor="middle" x="137" y="69">PC</text>
+      <circ-anchor facing="east" x="150" y="70"/>
+      <circ-port dir="in" pin="370,440" x="50" y="110"/>
+      <circ-port dir="in" pin="370,480" x="80" y="130"/>
+      <circ-port dir="in" pin="370,520" x="120" y="130"/>
+      <circ-port dir="in" pin="430,370" x="50" y="70"/>
+      <circ-port dir="out" pin="950,450" x="150" y="110"/>
+      <circ-port dir="out" pin="950,550" x="150" y="70"/>
+    </appear>
+    <comp lib="0" loc="(370,440)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="PCsrc"/>
+    </comp>
+    <comp lib="0" loc="(370,480)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="0" loc="(370,520)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="reset"/>
+    </comp>
+    <comp lib="0" loc="(430,370)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="BranchTarget"/>
+      <a name="width" val="32"/>
+    </comp>
+    <comp lib="0" loc="(630,460)" name="Constant"/>
+    <comp lib="0" loc="(850,460)" name="Constant">
+      <a name="value" val="0x4"/>
+      <a name="width" val="32"/>
+    </comp>
+    <comp lib="0" loc="(950,450)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="PCplus4"/>
+      <a name="type" val="output"/>
+      <a name="width" val="32"/>
+    </comp>
+    <comp lib="0" loc="(950,550)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="ProgramCounter"/>
+      <a name="type" val="output"/>
+      <a name="width" val="32"/>
+    </comp>
+    <comp lib="2" loc="(530,360)" name="Multiplexer">
+      <a name="width" val="32"/>
+    </comp>
+    <comp lib="3" loc="(890,450)" name="Adder">
+      <a name="width" val="32"/>
+    </comp>
+    <comp lib="5" loc="(630,410)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="label" val="PCReg"/>
+      <a name="width" val="32"/>
+    </comp>
+    <wire from="(370,440)" to="(510,440)"/>
+    <wire from="(370,480)" to="(630,480)"/>
+    <wire from="(370,520)" to="(660,520)"/>
+    <wire from="(430,370)" to="(500,370)"/>
+    <wire from="(470,330)" to="(470,350)"/>
+    <wire from="(470,330)" to="(920,330)"/>
+    <wire from="(470,350)" to="(500,350)"/>
+    <wire from="(510,380)" to="(510,440)"/>
+    <wire from="(530,360)" to="(560,360)"/>
+    <wire from="(560,360)" to="(560,440)"/>
+    <wire from="(560,440)" to="(630,440)"/>
+    <wire from="(660,500)" to="(660,520)"/>
+    <wire from="(690,440)" to="(700,440)"/>
+    <wire from="(700,440)" to="(700,550)"/>
+    <wire from="(700,550)" to="(760,550)"/>
+    <wire from="(760,440)" to="(760,550)"/>
+    <wire from="(760,440)" to="(850,440)"/>
+    <wire from="(760,550)" to="(950,550)"/>
+    <wire from="(890,450)" to="(920,450)"/>
+    <wire from="(920,330)" to="(920,450)"/>
+    <wire from="(920,450)" to="(950,450)"/>
+  </circuit>
+</project>
