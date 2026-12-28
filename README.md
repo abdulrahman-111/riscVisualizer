@@ -1,5 +1,7 @@
 # riscVisualizer
 
+**[Documentation website](https://abdulrahman-111.github.io/riscVisualizer/)** · [Download the 16-page technical manual](https://abdulrahman-111.github.io/riscVisualizer/riscVisualizer.pdf)
+
 **Made by C7 Team** · [Code signing policy](docs/signing.md) · [Team credits](CREDITS.md) · [★ Star on GitHub](https://github.com/abdulrahman-111/riscVisualizer)
 
 Explore a 32-bit RISC-V processor one clock cycle at a time. Follow an instruction through five stages, see why a load makes the next instruction wait, and measure how rearranging two instructions changes the run time of a loop.
