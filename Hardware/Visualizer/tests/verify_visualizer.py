@@ -1,6 +1,7 @@
 """Exercise real riscVisualizer controls and all lesson endpoints in a hidden Tk window."""
 from pathlib import Path
 import sys
+import webbrowser
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 from visualizer import *
 from types import SimpleNamespace
@@ -10,6 +11,17 @@ def verify():
     root.withdraw()
     lab=Visualizer(root)
     try:
+        opened = []
+        original = webbrowser.open
+        try:
+            webbrowser.open = lambda url: opened.append(url) or True
+            lab.start_intro()
+            lab.hit(SimpleNamespace(x=670, y=67))()
+            lab.enter()
+            lab.hit(SimpleNamespace(x=1100, y=92))()
+            assert opened == ["https://abdulrahman-111.github.io/riscVisualizer/"] * 2
+        finally:
+            webbrowser.open = original
         for name,program in PROGRAMS.items():
             lab.guided=True
             lab.load(name)

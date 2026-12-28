@@ -66,7 +66,7 @@ class InstrumentPanel:
             x += w+5
         self.text(1011, 92, "Pop out UART  ↗", FG, 15, True, "e")
         self.regions.append((854, 70, 170, 45, self.popout))
-        self.text(1070, 92, "C7 SoC  /  RV32I", MUTED, 14, mono=True)
+        self.button(1050, 75, 184, "Documentation  ↗", self.open_docs, h=34)
         status = "History" if self.pos < len(self.frames)-1 else "Running" if self.running else "Paused"
         self.text(1396, 92, status, MINT if self.running else FG, 15, True, "e")
 

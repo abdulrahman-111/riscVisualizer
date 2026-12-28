@@ -1,6 +1,7 @@
 """riscVisualizer Classic. The simulator owns the clock and hardware state."""
 import ctypes
 import json
+import webbrowser
 from pathlib import Path
 import re
 import subprocess
@@ -8,6 +9,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox
 
 HOME = Path(__file__).resolve().parents[1]
+DOCS_URL = "https://abdulrahman-111.github.io/riscVisualizer/"
 BASE = 0x80000000
 SCENES = {"Data forwarding": "Forwarding", "Load-use stall": "Load",
           "Branch flush": "Branch", "UART discussion": "Discussion", "MiniOS": "MiniOS"}
@@ -127,6 +129,14 @@ class Lab:
         self.tab=2 if not path and name in ("UART discussion","MiniOS") else 0
         self.speed="Turbo" if self.tab==2 else "2 Hz"
         self.reset()
+
+    def open_docs(self):
+        try:
+            if webbrowser.open(DOCS_URL):
+                return
+        except (webbrowser.Error, OSError):
+            pass
+        messagebox.showinfo("Documentation", "Open this address in your browser:\n" + DOCS_URL)
 
     def upload(self):
         self.pause()
@@ -266,6 +276,7 @@ class Lab:
         self.text(82,36,"riscVisualizer",MINT,25,True)
         self.text(270,36,"Classic",FG,19,True)
         self.text(375,39,"RV32I   /   5-STAGE SoC",MUTED,14,True,mono=True)
+        self.button(600,17,188,"Documentation  ↗",self.open_docs)
         self.text(821,37,"PROGRAM",MUTED,13,True)
         self.button(900,17,271,self.name[:24]+"     ▾",lambda:self.menu(SCENES,self.load))
         self.button(1183,17,175,"↑   Load HEX",self.upload)

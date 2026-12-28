@@ -6,6 +6,10 @@
 
 Extract the whole ZIP to a writable folder on Windows 10 or 11 x64. Open **Start.cmd** for riscVisualizer or **Classic.cmd** for the original five-demo visualizer. Keep the launcher open. Both use the bundled Python 3.12 and Tcl/Tk runtime, extracted on first use. No compiler, external project folder, browser or pip packages are needed. If the runtime is unavailable, the launcher checks installed Python 3.10+ with Tkinter and offers a WinGet installation.
 
+## Documentation
+
+Select **Documentation ↗** on the welcome screen, in the workspace toolbar or in Classic to open the [online manual](https://abdulrahman-111.github.io/riscVisualizer/) in your default browser. The lessons work offline. You can also save the [PDF manual](https://abdulrahman-111.github.io/riscVisualizer/riscVisualizer.pdf) for offline use.
+
 ## Welcome screen and audio
 
 Press Enter or click **Get started**. Click the riscVisualizer title to replay the intro without resetting the CPU. **Sound on / off** or **M** toggles effects and saves your preference locally. Use the button in Terminal so M can still be typed. The intro fades into the workspace. Manual steps use soft tones, continuous execution stays quiet, and only the GPIO switches and mode keys use a mechanical click. The bundled effects can be regenerated with `python simulator/sounds.py`.

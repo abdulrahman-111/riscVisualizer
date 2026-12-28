@@ -125,6 +125,8 @@ class Welcome:
         self.text(84,381,"riscVisualizer",lime,90,True)
         self.text(91,533,"Made by C7 Team",mint,18,True)
         self.text(91,715,"Special thanks to AG and Z7",white,16)
+        self.text(616,67,"Documentation  ↗",mint,17,True)
+        self.regions.append((610,44,196,46,self.open_docs))
         for x, width, label, url in [
             (840, 170, "Team credits  ↗", REPOSITORY + "/blob/main/CREDITS.md"),
             (1040, 190, "Star on GitHub  ↗", REPOSITORY),

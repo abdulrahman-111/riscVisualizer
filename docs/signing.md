@@ -8,7 +8,7 @@ The [Windows workflow](../.github/workflows/windows.yml) rebuilds the C7 simulat
 
 ## Privacy
 
-The visualizer runs locally. It does not collect analytics, upload programs or transmit information to network services unless the user requests it. The credits and GitHub buttons open links in your browser, where [GitHub’s privacy policy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies. The standalone application uses a temporary directory during execution. To remove it, delete the downloaded executable. The sound preference can be removed separately by deleting `%LOCALAPPDATA%\C7PipelineLab\muted`.
+The visualizer runs locally. It does not collect analytics, upload programs or transmit information to network services unless the user requests it. The documentation, credits and GitHub buttons open links in your browser, where [GitHub’s privacy policy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies. The standalone application uses a temporary directory during execution. To remove it, delete the downloaded executable. The sound preference can be removed separately by deleting `%LOCALAPPDATA%\C7PipelineLab\muted`.
 
 ## Verify a download
 

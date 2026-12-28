@@ -16,11 +16,11 @@ Double-click **riscVisualizer.exe** on Windows 10 or 11 x64. All ten lessons run
 
 **Why does the processor pause?** At cycle 5, the load in Execute has calculated an address but has yet to fetch the new value for x3. The addition in Decode needs it. The Logic panel shows the register match that triggers a one-cycle stall.
 
-![The live datapath, hazard detector and timeline at cycle 5 of the load-use lesson](docs/screenshots/pipeline.png)
+![The live datapath, hazard detector and timeline at cycle 5 of the load-use lesson](docs/screenshots/visualizer/pipeline.png)
 
 | Start a lesson | Experiment with switches and LEDs |
 |---|---|
-| [![The riscVisualizer welcome screen with team credits and a Get started button](docs/screenshots/welcome.png)](docs/screenshots/welcome.png) | [![Light theme showing switches at A5 and LEDs at 55 in the GPIO lesson](docs/screenshots/gpio.png)](docs/screenshots/gpio.png) |
+| [![The riscVisualizer welcome screen with team credits and a Get started button](docs/screenshots/visualizer/welcome.png)](docs/screenshots/visualizer/welcome.png) | [![Light theme showing switches at A5 and LEDs at 55 in the GPIO lesson](docs/screenshots/visualizer/gpio.png)](docs/screenshots/visualizer/gpio.png) |
 | Select **Get started** to open the first of ten guided lessons. | The switches changed to 0xA5. The LEDs still show 0x55 until the CPU writes the new value. |
 
 ## Choose your starting point
@@ -64,7 +64,7 @@ Use **Manual** for single steps. **Right** advances the clock, **Left** reviews 
 
 Each row follows one instruction through fetch (IF), decode (ID), execute (EX), memory (MEM) and writeback (WB). In this example a branch depends on a load. It waits one cycle for x4, then redirects fetch. The two younger instructions are discarded before they can change processor state.
 
-![A load followed by a dependent taken branch. Execute is empty in cycles 4, 6 and 7.](docs/pipeline-timing.png)
+![A load followed by a dependent taken branch. Execute is empty in cycles 4, 6 and 7.](docs/diagrams/pipeline-timing.png)
 
 ### Run your own program
 
