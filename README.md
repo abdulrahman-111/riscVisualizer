@@ -4,7 +4,11 @@
 
 Explore a 32-bit RISC-V processor one clock cycle at a time. Follow an instruction through five stages, see why a load makes the next instruction wait, and measure how rearranging two instructions changes the run time of a loop.
 
-**[Download ZIP](https://github.com/abdulrahman-111/riscVisualizer/archive/refs/heads/main.zip)** · [riscVisualizer controls](Hardware/Visualizer/README.md) · [Circuit files](Hardware/Logisim/) · [Benchmark results](benchmarks/comparison/) · [Contribute](CONTRIBUTING.md)
+**[Download riscVisualizer v1.0.0 for Windows x64](https://github.com/abdulrahman-111/riscVisualizer/releases/download/v1.0.0/riscVisualizer.exe)** · [Release notes](https://github.com/abdulrahman-111/riscVisualizer/releases/tag/v1.0.0) · [SHA-256 checksum](https://github.com/abdulrahman-111/riscVisualizer/releases/download/v1.0.0/riscVisualizer.exe.sha256)
+
+Double-click **riscVisualizer.exe** on Windows 10 or 11 x64. All ten lessons run offline. The 11.7 MB download includes Python, Tk and the C7 simulator. You can run it without installing anything or downloading the source. The app unpacks its files into a temporary folder and removes them on normal exit.
+
+[Source ZIP](https://github.com/abdulrahman-111/riscVisualizer/archive/refs/heads/main.zip) · [riscVisualizer controls](Hardware/Visualizer/README.md) · [Circuit files](Hardware/Logisim/) · [Benchmark results](benchmarks/comparison/) · [Contribute](CONTRIBUTING.md)
 
 ## See riscVisualizer in action
 
@@ -23,7 +27,7 @@ riscVisualizer reads live signals from a Verilator simulation of the C7 processo
 
 | I want to… | Start here | What I need |
 |---|---|---|
-| Teach or explore a lesson | [riscVisualizer.cmd](riscVisualizer.cmd) | Windows 10 or 11 x64, with a writable folder |
+| Teach or explore a lesson | [Download the app](https://github.com/abdulrahman-111/riscVisualizer/releases/download/v1.0.0/riscVisualizer.exe) | Windows 10 or 11 x64 |
 | Trace wires and clock a circuit | [Logisim walkthrough](#open-a-circuit-in-logisim) | Logisim-evolution 5.0.0 |
 | Read the hardware design | [Single-cycle CPU](Hardware/Single_cycle_RTL/cpu.v) · [Pipeline guide](Hardware/PipeLined_RTL/PIPELINE.md) | Text editor |
 | Compare CPU performance | [Experiments](#run-the-benchmarks) | Python 3.10+ and Icarus Verilog with `vvp` |
@@ -31,8 +35,8 @@ riscVisualizer reads live signals from a Verilator simulation of the C7 processo
 
 ## Start your first lesson
 
-1. Extract the whole ZIP. Alternatively, run `git clone https://github.com/abdulrahman-111/riscVisualizer.git` and open the resulting folder.
-2. Double-click **riscVisualizer.cmd**. Keep the console open. The first launch extracts the included Python and Tk runtime. Lessons work offline without installing a compiler or Python packages.
+1. [Download riscVisualizer.exe](https://github.com/abdulrahman-111/riscVisualizer/releases/download/v1.0.0/riscVisualizer.exe). The executable is unsigned. To verify it, run `Get-FileHash .\riscVisualizer.exe -Algorithm SHA256` in PowerShell from the download folder and compare it with the [published checksum](https://github.com/abdulrahman-111/riscVisualizer/releases/download/v1.0.0/riscVisualizer.exe.sha256).
+2. Double-click **riscVisualizer.exe**. If you already have the source checkout, you can also run [riscVisualizer.cmd](riscVisualizer.cmd) from its root.
 3. Press **Enter**. Choose **Load-use stall**, select **Guided**, then use **Next checkpoint**. The program loads 42 into register x3 and immediately needs it for an addition.
 4. At cycle **5**, inspect **Logic**. The load has calculated an address. Its data is still in memory. Predict what would happen if the addition used that address as its operand.
 5. At cycle **6**, fetch and decode hold their instructions. Execute gets an empty slot called a *bubble*. At cycle **7**, the loaded value reaches the adder through a forwarding path. Finish the lesson and check **x4 = 84** and **one stall**.
@@ -72,6 +76,10 @@ Save these four lines as `add.hex` in a plain text editor and select **Load HEX*
 ```
 
 The first two words put 12 and 7 in x1 and x2. The third adds them. riscVisualizer loads up to 32,768 words at address `0x80000000`. Use a hexadecimal word per line. [Example programs](Hardware/Visualizer/programs/) include commented assembly. The Logisim images below use a different header and start address.
+
+## Get the circuits and source code
+
+For the Logisim circuits, Verilog, benchmarks or app source, [download the source ZIP](https://github.com/abdulrahman-111/riscVisualizer/archive/refs/heads/main.zip) and extract it, or run `git clone https://github.com/abdulrahman-111/riscVisualizer.git`. The standalone download includes the interactive lessons and simulated board. Use `.\riscVisualizer.exe --classic` in PowerShell to open the original five-demo viewer.
 
 ## Open a circuit in Logisim
 
@@ -118,7 +126,8 @@ Elapsed time depends on both cycle count and clock period. The [comparison repor
 
 ## Troubleshooting
 
-- **riscVisualizer closes immediately** — run `.\riscVisualizer.cmd` from PowerShell to see the error. Check that you extracted the entire archive to a writable folder and that `Hardware/Visualizer/bin` is present.
+- **The standalone app fails to start** — check the SHA-256 checksum and confirm that Windows can write to your temporary directory.
+- **The source launcher closes immediately** — run `.\riscVisualizer.cmd` from PowerShell to see the error. Check that you extracted the entire archive to a writable folder and that `Hardware/Visualizer/bin` is present.
 - **Missing simulator command** — verify that `iverilog -V` and `vvp -V` work in the terminal running Python. The bundled riscVisualizer runtime is separate from these tools.
 - **Wrong program or missing library** — use the image paired with your circuit and preserve filenames, including spaces. riscVisualizer expects raw Verilog words. Logisim images begin with `v2.0 raw`.
 
