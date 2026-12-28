@@ -109,3 +109,32 @@ body:not(.reading) #course{display:flex}
 @media(min-width:1250px){#course #steps .on span{display:inline}}
 @media(max-width:700px){#course .logo{font-size:16px}#course .logo img{width:28px}#course .dataView table,#course figure table{font-size:12px;table-layout:auto}#course :is(th,td){font-size:12px;padding:6px 3px}#course .transport button{padding:8px}}
 }
+@media screen{
+ #course :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ #course .tools a{font-weight:600}
+ #course .pipeline{margin:16px 0;background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:clamp(10px,1vw,18px);container-type:inline-size}
+ #course .cycleNav,#course .signals{display:flex;gap:6px}
+ #course .cycleNav button{padding:7px 10px;border:1px solid var(--edge);font-weight:600}
+ #course #play{margin-left:auto;min-width:74px}
+ #course .pipeline table{table-layout:fixed;width:100%;margin:15px 0}
+ #course .pipeline :is(th,td){text-align:center;padding:10px 0;font:600 clamp(11px,3.2cqw,16px) Consolas,monospace;color:var(--muted)}
+ #course .pipeline tr.active>*{background:var(--select);color:var(--ink)}
+ #course .pipeline .active :is(.LW,.ADD){color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+ #course .pipeline .active .Bubble{background:#ffda99;color:#462d05}
+ #course .signals span{flex:1;background:var(--paper);border-radius:5px;padding:8px;color:var(--muted);font-size:13px}
+ #course .signals strong,#course .cycleNote b{display:block;color:var(--ink);font-size:16px}
+ #course .cycleNote{margin-top:14px;color:var(--muted);min-height:5em}
+ #course .cycleNote b{margin-bottom:4px;color:var(--accent)}
+ #course .questions button[aria-pressed=true]{background:var(--select);border-color:var(--accent)}
+ #course .questions button[aria-pressed=true][data-correct=false]{background:#ffda99;color:#462d05}
+ #course .questions button[aria-pressed=true][data-correct=true]{color:var(--accent)}
+ @container(max-width:420px){
+  #course .cycleNav button,#course #play{font-size:13px;min-width:0;padding:7px 5px;flex:1}
+  #course .signals strong{font-size:13px}
+ }
+ @media(max-width:740px){
+  #course .tools a{font-size:13px;padding:7px 6px}
+  #course #steps{overflow:auto;min-width:0}
+  #course .transport>button{flex-shrink:0}
+ }
+}

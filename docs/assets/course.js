@@ -21,11 +21,10 @@ const ui=document.createElement('div')
 ui.id="course";ui.className="night"
 ui.innerHTML=`
 <div class="mast"><button id="drawer" aria-label="Course menu">☰</button><a class="logo" href="#/start/1"><img src="assets/c7.svg" alt="C7">riscVisualizer</a>
-<div class="topLinks"><a href="#/start/1">Interactive lab</a><a href="#start">Full guide</a><a href="riscVisualizer.pdf">PDF manual</a><a href="#/people/1">Team</a></div>
-<a class="starLink" href="${project}">☆ Star on GitHub</a><a class="download" href="${project}/releases/latest/download/riscVisualizer.exe">↓ Download</a></div>
-<div class="summary"><div><b>RISC-V architecture lab</b><div>Explore the C7 processor, from digital circuits to a running operating system.</div></div><div class="pills"><a href="#/results/1">Benchmarks ↗</a><span>21 chapters</span><span>RV32I</span><span>Open source</span></div></div>
-<div class="tools"><a href="#/start/1">▤ &nbsp; Tutorials</a><a href="#/architecture/3">▷ &nbsp; Pipeline lab</a><a href="#/quiz/1"> { } &nbsp; Exercises</a><a href="#soc">▥ &nbsp; Reference</a><input id="courseSearch" type="search" placeholder="Search topics…    Ctrl K" aria-label="Search course"><button id="theme" aria-label="Change theme">☾</button></div>
-<div class="work"><div class="outline"><div class="count">Course <span>21 chapters</span></div><div class="mobileLinks"><a href="#start">Full guide</a><a href="riscVisualizer.pdf">PDF</a><a href="#/people/1">Team</a></div><div id="tree"></div><div class="progress">Progress <progress max="21"></progress><span></span></div></div>
+<div class="topLinks"><a href="#/start/1">RISC-V lab</a><a href="#start">Read the manual</a><a href="riscVisualizer.pdf">Download PDF</a><a href="#/people/1">Team</a></div>
+<a class="starLink" href="${project}">☆ Star on GitHub</a><a class="download" href="${project}/releases/latest/download/riscVisualizer.exe">↓ Windows EXE</a></div>
+<div class="tools"><a href="#/start/1">Lessons</a><a href="#/architecture/3">Pipeline lab</a><a href="#/quiz/1">Quiz</a><a href="#/results/1">Benchmarks</a><input id="courseSearch" type="search" placeholder="Search chapters   ·   Ctrl K" aria-label="Search course"><button id="theme" aria-label="Change theme">☾</button></div>
+<div class="work"><div class="outline"><div class="count">Contents <span>21 chapters</span></div><div class="mobileLinks"><a href="#start">Read the manual</a><a href="riscVisualizer.pdf">PDF</a><a href="#/people/1">Team</a></div><div id="tree"></div><div class="progress">Progress <progress max="21"></progress><span></span></div></div>
 <div class="center"><div class="stage"></div><div class="rightCol"><article id="lesson"></article><div id="goals"></div></div>
 <div class="transport"><div id="position"></div><div id="steps"></div><button id="prev" aria-label="Previous step">‹</button><button id="next">Next &nbsp; ›</button></div></div></div>`
 document.body.prepend(ui)
@@ -74,10 +73,13 @@ function clockLab() {
  compare()
 }
 function renderCourse(){
+ clearInterval(playback)
+ playback=null
  const parts=location.hash.split('/')
  const reading=!!location.hash&&!location.hash.startsWith('#/')
  document.body.classList.toggle('reading',reading)
  if(reading){
+   document.title='riscVisualizer · Technical manual'
    document.getElementById(location.hash.slice(1))?.scrollIntoView()
    return
  }
@@ -96,39 +98,87 @@ function renderCourse(){
   return [h.textContent,s,'']
  })]
  step=Math.min(steps.length-1,Math.max(0,parseInt(parts[2],10)-1||0))
- const [title,copy,insight]=steps[step]
+ let [title,copy,insight]=steps[step]
  const lab=ix===3&&step===2
- const name=exercise?'Check your understanding':ix===0?'How does a RISC-V processor work?':c.querySelector('.web')?.textContent||c.querySelector('h1').textContent
+ if(lab){
+   title='Read the pipeline'
+   copy='Each row shows one clock cycle. Follow ADD across the highlighted cells. Why does it stay in Decode for two cycles?<p><b>IF</b> Fetch · <b>ID</b> Decode · <b>EX</b> Execute · <b>MEM</b> Memory · <b>WB</b> Writeback</p>'
+   insight='Select a cycle, then use ← and → to step through the trace. Select Play to watch it run.'
+ }
+ const name=lab?'Why does ADD wait for a load?':exercise?'Check your understanding':ix===0?'How the CPU adds two numbers':c.querySelector('.web')?.textContent||c.querySelector('h1').textContent
  let media=ix===0?processor(step):exercise?'<div class="questions"><h2>'+copy+'</h2>'+quiz[step][1].map((v,i)=>'<button data-answer="'+i+'">'+v+'</button>').join('')+'<p role="status"></p></div>':figure.outerHTML
 
  if(!exercise && step && c.querySelector('table') && ['results','bench'].includes(c.id))media='<div class="dataView">'+c.querySelector("table").outerHTML+'</div>'
- if(lab)media=c.querySelector('.trace').outerHTML.replaceAll('id="','class="lab-')
- el('.stage').innerHTML=`<h2>${name}</h2><div class="desc">${ix===0?'Follow one ADD instruction through five stages. Select a component to inspect it.':exercise?'Choose an answer to see the explanation.':lab?'Step through the load-use dependency below.':step?lead:'Select Next to work through this chapter, or open the complete guide.'}</div><div class="art">${media}</div>`
- el('#lesson').innerHTML=`<div class="count">Step ${step+1} of ${steps.length}<span>${exercise?'Practice':ix===0?'Concept':'Guide'}</span></div><h3>${title}</h3>${exercise?'Try the question in the workspace. You can revisit any chapter using the course menu.':copy}${insight&&!exercise?'<div class="insight"><b>Note</b> &nbsp;'+insight+'</div>':''}${ix&&!exercise?'<p><a href="#'+c.id+'">Full chapter ↗</a></p>':''}`
+ if(lab)media=pipelineView()
+ el('.stage').innerHTML=`<h2>${name}</h2><div class="desc">${ix===0?'Select a stage to trace ADD x3, x1, x2 from fetch to writeback.':exercise?'Choose an answer to see the explanation.':lab?'LW loads 42 into x3. The next instruction, ADD x4, x3, x2, needs that value immediately.':step?lead:'Choose a step or select Next to explore the example.'}</div><div class="art">${media}</div>`
+ el('#lesson').innerHTML=`<div class="count">Step ${step+1} of ${steps.length}<span>${exercise?'Practice':ix===0?'Concept':'Guide'}</span></div><h3>${title}</h3>${exercise?'Select an answer for feedback. You can try again or return to the lesson.':copy}${insight&&!exercise?'<div class="insight"><b>Note</b> &nbsp;'+insight+'</div>':''}${ix&&!exercise?'<p><a href="#'+c.id+'">Full chapter ↗</a></p>':''}`
  el('#goals').innerHTML=`<div class="count">Lesson steps <span>${step+1}/${steps.length}</span></div>`+steps.map(([t],i)=>`<button data-go="${i}" class="${i===step?'current':''}">${i<step?'✓':i===step?'◉':'○'} &nbsp; ${t}</button>`).join('')
  el('#position').innerHTML=(exercise?'Exercises':'Chapter '+(ix+1)+' of 21')+'<b>'+(labels[ix]||'Knowledge check')+'</b>'
  el('#steps').innerHTML=steps.map(([t],i)=>`<button data-go="${i}" title="${t}" class="${i===step?'on':''}">${i+1}<span> &nbsp; ${i===step?t:''}</span></button>`).join('')
  el('#prev').disabled=(!ix||exercise)&&!step
  el('#next').textContent=step<steps.length-1?'Next  ›':ix>=20?'Finish':'Continue ›'
- ui.querySelectorAll('.tools a').forEach((a,i)=>a.classList.toggle('on',i===(exercise?2:lab?1:0)))
- if(lab)cycle(6)
+ ui.querySelectorAll('.tools a').forEach((a,i)=>a.classList.toggle('on',i===(exercise?2:lab?1:ix>=15&&ix<=18?3:0)))
+ if(lab)cycle(5)
  if(c.id==='clocks')clockLab()
  outline()
  el('.stage').scrollTop=el('#lesson').scrollTop=0
  document.title=name+' · riscVisualizer'
 }
-function cycle(n){
- el('.lab-slots').innerHTML=['IF','ID','EX','MEM','WB'].map((v,i)=>'<div>'+v+'<br><b>'+trace[n-5][i]+'</b></div>').join('')
- el('.lab-explain').textContent=trace[n-5][5]
- ui.querySelectorAll('[data-cycle]').forEach(b=>b.classList.toggle('on',+b.dataset.cycle===n))
+const hints=[
+ 'In RISC-V assembly the destination comes before the two sources.',
+ 'Convert the 32-bit instruction length to bytes.',
+ 'Look one stage before the bubble.',
+ 'Both inputs to the adder hold the same value.',
+ 'Look for independent work that can run while the load completes.'
+]
+let currentCycle=5, playback
+const phases=['Detect the dependency','Hold ADD for one cycle','Forward the loaded value']
+function pipelineView(){
+ return `<div class="pipeline" role="group" aria-label="Pipeline cycles 5 to 7">
+  <div class="cycleNav">${phases.map((p,i)=>`<button data-cycle="${5+i}" title="${p}">Cycle ${5+i}</button>`).join('')}<button id="play">Play</button></div>
+  <table aria-label="Pipeline snapshot by cycle"><thead><tr><th>Cycle</th>${['IF','ID','EX','MEM','WB'].map(stage=>'<th>'+stage+'</th>').join('')}</tr></thead>
+  <tbody>${trace.map((row,i)=>`<tr><th scope="row">${5+i}</th>${row.slice(0,5).map(v=>`<td class="${v}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <div class="signals"><span>PC</span><span>Execute</span><span>Load data</span></div>
+  <div class="cycleNote" role="status"></div>
+ </div>`
 }
+function stopPlayback(){
+ clearInterval(playback)
+ playback=null
+ el('#play').textContent=currentCycle===7?'Replay':'Play'
+}
+function cycle(n,playing=false){
+ currentCycle=n
+ if(!playing||n===7)stopPlayback()
+ const index=n-5
+ const signals=[['Hold next','Address','Pending'],['Held','Bubble','RAM → 42'],['Advance','42 + 42','WB → EX']][index]
+ ui.querySelectorAll('.pipeline tbody tr').forEach((row,i)=>row.classList.toggle('active',i===index))
+ ui.querySelectorAll('.signals span').forEach((s,i)=>s.innerHTML=['PC','Execute','Load data'][i]+'<strong>'+signals[i]+'</strong>')
+ el('.cycleNote').innerHTML='<b>'+phases[index]+'</b>'+trace[index][5]+(n===7?' The result is 84. Writeback updates x4 two cycles later.':'')
+ ui.querySelectorAll('[data-cycle]').forEach(b=>{
+   b.classList.toggle('on',+b.dataset.cycle===n)
+   b.setAttribute('aria-pressed',String(+b.dataset.cycle===n))
+ })
+}
+
 ui.onclick=e=>{
  const a=e.target.closest('[data-go],[data-answer],[data-cycle],button,a')
  if(!a)return
  if(a.matches('.zoom')){e.preventDefault();photo.src=a.href;photo.alt=a.firstElementChild.alt;photo.className='';modal.showModal()}
  if(a.matches('[data-go]'))goto(ix,+a.dataset.go)
  if(a.matches('[data-cycle]'))cycle(+a.dataset.cycle)
- if(a.matches('[data-answer]'))el('[role=status]').textContent=(+a.dataset.answer===quiz[step][2]?'Correct. ':'Try again. ')+quiz[step][3]
+ if(a.matches('[data-answer]')){
+   const correct=+a.dataset.answer===quiz[step][2]
+   ui.querySelectorAll('[data-answer]').forEach(b=>b.setAttribute('aria-pressed',String(a===b)))
+   a.dataset.correct=correct
+   el('[role=status]').textContent=correct?'Correct. '+quiz[step][3]:'Try again. '+hints[step]
+ }
+ if(a.id==='play'){
+   if(playback){stopPlayback();return}
+   if(currentCycle===7)cycle(5)
+   a.textContent='Pause'
+   playback=setInterval(()=>cycle(currentCycle+1,true),2400)
+ }
  if(a.id==='next')move(1)
  if(a.id==='prev')move(-1)
  if(a.id==='drawer'){search.value='';outline();ui.classList.toggle('browse')}
@@ -142,7 +192,13 @@ document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();search.focus()}
  if(e.key==='Escape'){ui.classList.remove('browse');search.blur()}
  if(['INPUT','SELECT'].includes(e.target.tagName))return
- if(e.key==='Enter'&&e.target.matches('.node'))goto(ix,+e.target.dataset.go)
+ if(['Enter',' '].includes(e.key)&&e.target.matches('.node')){e.preventDefault();goto(ix,+e.target.dataset.go)}
+ if(e.target.closest('.pipeline')&&['ArrowRight','ArrowLeft'].includes(e.key)){
+   e.preventDefault()
+   cycle(Math.min(7,Math.max(5,currentCycle+(e.key==='ArrowRight'?1:-1))))
+   el('.pipeline .on').focus()
+   return
+ }
  if(e.key==='ArrowRight')move(1)
  if(e.key==='ArrowLeft')move(-1)
 })
