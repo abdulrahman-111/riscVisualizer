@@ -8,8 +8,6 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("riscVisualizer")]
 [assembly: AssemblyProduct("riscVisualizer")]
 [assembly: AssemblyCompany("C7 Team")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
 
 internal static class Launcher
 {

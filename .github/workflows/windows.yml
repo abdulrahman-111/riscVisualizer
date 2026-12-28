@@ -1,0 +1,139 @@
+name: Windows build and signed release
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate release tag and source
+        id: version
+        shell: pwsh
+        run: |
+          $version = '1.0.0'
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            if ($env:GITHUB_REF_NAME -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Expected vMAJOR.MINOR.PATCH' }
+            git merge-base --is-ancestor HEAD origin/main
+            if ($LASTEXITCODE) { throw 'Release commit must be on main' }
+            $version = $env:GITHUB_REF_NAME.Substring(1)
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
+        id: msys
+        with:
+          msystem: UCRT64
+          update: true
+          install: mingw-w64-ucrt-x86_64-verilator mingw-w64-ucrt-x86_64-gcc
+      - name: Compile simulator from RTL and C++ for both viewers
+        shell: pwsh
+        env:
+          MSYS_ROOT: ${{ steps.msys.outputs.msys2-location }}
+        run: |
+          $bin = Join-Path $PWD 'Hardware/Visualizer/bin'
+          & ./Hardware/Visualizer/simulator/rebuild.ps1 -MsysRoot $env:MSYS_ROOT
+          Copy-Item "$bin/c7-sim.exe" "$bin/engine.exe"
+      - name: Package and run all lesson and Classic tests
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python Hardware/Visualizer/simulator/build_windows.py --version $env:VERSION
+          if ($LASTEXITCODE) { throw 'Packaging or tests failed' }
+          $info = (Get-Item Hardware/Visualizer/build/riscVisualizer.exe).VersionInfo
+          if ($info.ProductName -cne 'riscVisualizer' -or $info.ProductVersion -ne $env:VERSION) { throw 'Unexpected metadata' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
+        with:
+          name: unsigned-windows-x64
+          path: Hardware/Visualizer/build/riscVisualizer.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  sign:
+    if: github.repository == 'abdulrahman-111/riscVisualizer' && github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 75
+    environment: signpath
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check SignPath enrollment
+        shell: pwsh
+        env:
+          TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          ORG: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          PROJECT: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          POLICY: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+        run: |
+          if (!$env:TOKEN -or !$env:ORG -or !$env:PROJECT -or !$env:POLICY) {
+            throw 'SignPath is not configured. See docs/signing.md. No release will be published.'
+          }
+      - name: Submit for manual SignPath approval
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ needs.build.outputs.artifact }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed
+      - name: Verify Authenticode, timestamp and product version
+        shell: pwsh
+        run: |
+          $exe = Get-Item signed/riscVisualizer.exe
+          $sig = Get-AuthenticodeSignature $exe.FullName
+          if ($sig.Status -ne 'Valid' -or !$sig.TimeStamperCertificate -or $sig.SignerCertificate.Subject -notmatch 'CN=SignPath Foundation(,|$)') {
+            throw "Expected a valid timestamped SignPath Foundation signature. Status $($sig.Status)"
+          }
+          if ($exe.VersionInfo.ProductName -cne 'riscVisualizer' -or "v$($exe.VersionInfo.ProductVersion)" -cne $env:GITHUB_REF_NAME) { throw 'Wrong product or version' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: signed
+        with:
+          name: signed-windows-x64
+          path: signed/riscVisualizer.exe
+          if-no-files-found: error
+    outputs:
+      artifact: ${{ steps.signed.outputs.artifact-id }}
+
+  publish:
+    needs: sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.sign.outputs.artifact }}
+          merge-multiple: true
+      - name: Publish only the verified executable and its final checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          test "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          sha256sum riscVisualizer.exe > riscVisualizer.exe.sha256
+          printf '%s\n\n' 'Explore ten interactive RISC-V lessons on Windows 10 or 11 x64. Download riscVisualizer.exe and double-click to start.' '[Code signing policy](https://github.com/abdulrahman-111/riscVisualizer/blob/main/docs/signing.md)' > notes.md
+          gh release create "$tag" --verify-tag --title "riscVisualizer $tag for Windows x64" --notes-file notes.md --generate-notes --draft riscVisualizer.exe riscVisualizer.exe.sha256
+          gh release edit "$tag" --draft=false
