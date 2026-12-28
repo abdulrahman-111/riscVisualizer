@@ -1,0 +1,81 @@
+#course{display:none}
+@media screen{
+body:not(.reading)>:is(header,aside,main){display:none}
+body:not(.reading) #course{display:flex}
+#course{--paper:#fff6ef;--ink:#212939;--muted:#745f55;--edge:#eadacf;--accent:#ad4d25;--select:#ffd9c1;--card:#fffaf6;--rail:#edd5be;background:var(--paper);color:var(--ink);height:100dvh;flex-direction:column;font:15px/1.45 "Segoe UI",Arial,sans-serif}
+#course.night{--paper:#102824;--ink:#edf9f1;--muted:#afcdc3;--edge:#36564f;--accent:#c3fc57;--select:#284a40;--card:#172f2b;--rail:#618379}
+#course a,#course button{font:inherit;text-decoration:none;color:inherit;padding:8px 12px;border:0;background:none;border-radius:9px}
+#course :is(button,a):hover,#course .on,#course .selected,#course .download{background:var(--select);color:var(--ink)}
+#course .mast,#course .summary,#course .tools,#course .topLinks,#course .transport,#course .count,#course .progress,#course #steps,#course .pills,#course .logo{display:flex;align-items:center;gap:8px}
+#course .mast,#course .summary,#course .tools{border-bottom:1px solid var(--edge);padding:8px 22px}
+#course .logo{padding:0;font-size:19px;font-weight:700;letter-spacing:-.5px}
+#course .topLinks{margin:auto}
+#course .topLinks a:first-child,#course .download,#course .tools .on{background:var(--select);font-weight:600}
+#course .logo svg{padding:0;width:32px;height:32px;border:none;background:none}
+#course .summary{justify-content:space-between;color:var(--muted);font-size:14px;padding-block:10px}
+#course .summary b{font-size:20px;color:var(--ink)}
+#course .pills span,#course #lesson .count span{font-size:12px;padding:5px 11px;border-radius:20px;background:var(--select);white-space:nowrap}
+#course input{margin:0 0 0 auto;background:var(--card);border-color:var(--edge);width:260px;padding:7px 12px;color:inherit}
+#course input::placeholder{color:var(--muted)}
+#course #theme,#course .transport button,#course .questions button,#course .trace button{border:1px solid var(--edge);background:var(--card)}
+#course .work{display:grid;grid-template-columns:clamp(240px,20vw,305px) 1fr;flex:1;min-height:0}
+#course .outline{border-right:1px solid var(--edge);display:flex;flex-direction:column;padding:18px 14px 12px;gap:12px;min-height:0}
+#course #tree{overflow:auto;flex:1;font-size:14px}
+#course summary{cursor:pointer;font-weight:600;padding:10px 6px}
+#course #tree a{display:block;margin-left:14px;padding:8px 10px}
+#course #tree summary span,#course .count span,#course .progress span{font-size:12px;color:var(--muted);font-weight:400;float:right}
+#course .count{justify-content:space-between;font-weight:650}
+#course .progress,#course .transport,#course #lesson,#course #goals{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:16px}
+#course .progress{font-size:13px;padding:12px}
+#course progress{width:60px;flex:1;height:9px;accent-color:var(--accent)}
+#course .center{display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,26vw,405px);grid-template-rows:minmax(0,1fr) auto;padding:20px 20px 12px;gap:16px;min-height:0;min-width:0}
+#course .stage,#course #lesson,#course #goals{overflow:auto;scrollbar-width:thin}
+#course .stage{display:flex;flex-direction:column;padding:0 8px}
+#course h2{margin:0 0 6px;font-size:clamp(23px,2vw,34px);line-height:1.16;letter-spacing:-.8px}
+#course .desc{max-width:730px;color:var(--muted)}
+#course .art{flex:1;display:flex;flex-direction:column;justify-content:safe center;min-height:0}
+#course .chip{padding:0;background:none;border:0;height:100%;min-height:280px;max-height:700px;overflow:visible}
+#course .chip text{fill:#3c332e;font:bold 20px "Segoe UI",sans-serif;letter-spacing:.5px}
+#course .chip .stageLabel,#course .chip .detail{fill:var(--ink);font-size:17px}
+#course .chip .detail{fill:var(--muted);font:15px Consolas,monospace}
+#course .chip .chosen .stageLabel{fill:var(--accent)}
+.node{cursor:pointer}.node:hover,.chosen{filter:drop-shadow(0 5px 5px #bb692942)}
+.wire{stroke:#bd9676}.wire.live{stroke:var(--accent);stroke-dasharray:9 6;animation:signal 1.3s linear infinite}
+@keyframes signal{to{stroke-dashoffset:-30}}
+@media(prefers-reduced-motion:reduce){.wire.live{animation:none}}
+#course .rightCol{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:14px;min-height:0}
+#course #lesson{padding:19px;font-size:15px;line-height:1.56;overflow-wrap:anywhere}
+#course #lesson .count{color:var(--muted);font-size:13px}
+#course h3{margin:14px 0 10px;color:inherit;font-size:20px;letter-spacing:-.4px}
+#course .insight{background:var(--paper);border:1px solid var(--edge);padding:12px;border-radius:10px;margin-top:16px}
+#course #goals{max-height:28vh}
+#course #goals button{display:block;width:100%;text-align:left;padding:4px 0;font-size:14px;color:var(--muted)}
+#course #goals .current{color:var(--accent);font-weight:600}
+#course .transport{grid-column:1/-1;padding:11px 14px;gap:10px}
+#course #position{font-size:12px;color:var(--muted)}
+#course #position b{display:block;color:var(--ink);font-size:14px}
+#course #steps{margin:auto}
+#course .transport button{padding:8px 14px;font-weight:600}
+#course button:is(:hover,.on),#course #next{background:var(--accent);color:var(--paper)}
+#course #next{padding-inline:22px}
+#course button:disabled{opacity:.4;cursor:default}
+#course figure{margin:15px 0;max-width:100%}
+#course .art img{max-height:52vh;object-fit:contain;background:transparent}
+#course figcaption,#course .member b,#course code{color:var(--muted)}
+#course :is(.stage,#lesson) a:not(.zoom){color:var(--accent);padding:0;text-decoration:underline}
+#course a.zoom{display:block;padding:0}
+#course .member{border-color:var(--edge)}
+#course .bars,#course .trace{color:#eefafa}
+#course .trace .choices button:not(.on){color:var(--ink)}
+#course .lab-slots{display:flex;justify-content:space-between;margin:16px 0}
+#course .questions{max-width:580px;padding:30px 0}
+#course .questions button{display:block;width:100%;text-align:left;margin:12px 0}
+#course #drawer{display:none}
+@media(max-width:1150px){#course #steps span,#course .pills,#course .topLinks a:nth-child(2){display:none}#course .work{grid-template-columns:220px 1fr}#course .center{padding:12px;gap:10px;grid-template-columns:minmax(0,1fr) 285px}}
+@media(max-width:980px){#course .work{display:flex;position:relative}#course .center{width:100%}#course .outline{display:none}#course #drawer{display:block}#course.browse .outline{display:flex;position:absolute;inset:0 auto 0 0;background:var(--paper);width:270px;z-index:2}#course .topLinks{display:none}#course .starLink{margin-left:auto}#course .tools a{font-size:14px;padding:7px}#course input{width:180px}}
+@media(max-width:740px),(max-height:590px){#course{height:auto;min-height:100dvh}#course .summary,#course #position,#course .tools a:nth-child(4){display:none}#course .tools{flex-wrap:wrap;padding:6px 10px;gap:2px}#course input{order:5;width:100%;font-size:14px}#course .center{display:flex;flex-direction:column;padding-bottom:75px}#course .stage{padding:4px;overflow:visible}#course .art{flex:auto}#course .chip{height:auto;min-height:0}#course .rightCol{display:block}#course #goals{margin-top:10px;max-height:none}#course .transport{position:fixed;bottom:0;left:0;width:100%;border-radius:0;padding:8px;gap:5px;z-index:1}#course .transport button,#course #next{padding:8px 10px}#course #steps{gap:3px;margin-left:0}#course .mast{padding:8px;gap:3px}#course .logo{font-size:16px}#course .logo svg{width:24px}#course .starLink{font-size:0}#course .starLink:after{content:'☆';font-size:22px}#course .download{font-size:13px;padding:8px}#course.browse .outline{max-height:75vh}#course .tools #theme{margin-left:auto}#course .stage,#course .rightCol{font-size:14px}#course .questions{padding:12px 0}#course #lesson{overflow:visible}#course .tools a{font-size:13px}}
+}
+
+#course .mobileLinks{display:none}
+@media screen and (max-width:980px){#course .mobileLinks{display:flex;font-size:13px}#course .mobileLinks a{padding:5px 9px}}
+@media screen and (max-width:740px){#course .chip .stageLabel{font-size:20px}#course .chip .detail{font-size:18px}body.reading header .cta{display:none}body.reading header a[href="#/start/1"]{font-size:13px;color:var(--mint)}}

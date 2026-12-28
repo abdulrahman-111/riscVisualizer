@@ -4,8 +4,8 @@
 
 | Location | Contents |
 | --- | --- |
-| [index.html](index.html) | Website chapters, technical tables and architecture diagrams |
-| [assets](assets/) | Styles, search, image viewer and interactive pipeline example |
+| [index.html](index.html) | Shared chapter text, full guide, technical tables and architecture diagrams |
+| [assets](assets/) | Course navigation, isometric processor diagram, styles, search and pipeline controls |
 | [diagrams](diagrams/) | Additional diagrams used in the repository overview |
 | [screenshots](screenshots/) | Logisim circuit exports linked directly from the PDF |
 | [screenshots/visualizer](screenshots/visualizer/) | Guided lessons and welcome screen |
