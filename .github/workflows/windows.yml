@@ -122,11 +122,16 @@ jobs:
       contents: write
       actions: read
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: docs/riscVisualizer.pdf
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.sign.outputs.artifact }}
           merge-multiple: true
-      - name: Publish only the verified executable and its final checksum
+      - name: Publish verified executable, checksum and tagged PDF manual
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -134,7 +139,12 @@ jobs:
           set -euo pipefail
           tag="$GITHUB_REF_NAME"
           test "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          test -f riscVisualizer.exe
+          test -f docs/riscVisualizer.pdf
+          cp docs/riscVisualizer.pdf riscVisualizer.pdf
           sha256sum riscVisualizer.exe > riscVisualizer.exe.sha256
-          printf '%s\n\n' 'Explore ten interactive RISC-V lessons on Windows 10 or 11 x64. Download riscVisualizer.exe and double-click to start.' '[Code signing policy](https://github.com/abdulrahman-111/riscVisualizer/blob/main/docs/signing.md)' > notes.md
-          gh release create "$tag" --verify-tag --title "riscVisualizer $tag for Windows x64" --notes-file notes.md --generate-notes --draft riscVisualizer.exe riscVisualizer.exe.sha256
+          printf '%s\n\n' 'Explore ten interactive RISC-V lessons on Windows 10 or 11 x64. Download riscVisualizer.exe and double-click to start. Includes the matching 24-page PDF technical manual.' '[Code signing policy](https://github.com/abdulrahman-111/riscVisualizer/blob/main/docs/signing.md)' > notes.md
+          gh release create "$tag" --verify-tag --title "riscVisualizer $tag for Windows x64" --notes-file notes.md --generate-notes --draft riscVisualizer.exe riscVisualizer.exe.sha256 riscVisualizer.pdf
+          assets="$(gh release view "$tag" --json assets --jq '[.assets[].name] | sort | join(",")')"
+          test "$assets" = "riscVisualizer.exe,riscVisualizer.exe.sha256,riscVisualizer.pdf"
           gh release edit "$tag" --draft=false

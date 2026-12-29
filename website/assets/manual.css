@@ -51,9 +51,19 @@
   .abstract summary { color: var(--mint); cursor: pointer; font-weight: 600; }
 
   @media (max-width: 700px) {
-    #course .barrow span { font-size: 12px; }
-    main table { display: block; overflow-x: auto; }
-    main table :is(td, th) { width: auto; white-space: normal; min-width: 60px; }
+    #course .barrow span { font-size: 12.5px; }
+    main table:not(.results-table) { display: block; overflow-x: auto; }
+    main table:not(.results-table) :is(td, th) { width: auto; white-space: normal; min-width: 60px; }
+  }
+  @media (max-width: 560px) {
+    main .barrow, #course .bars .barrow {
+      grid-template-columns: 1fr;
+      gap: 4px;
+      margin: 10px 0;
+    }
+    main .bars:has(.barrow), #course .art .bars:has(.barrow) {
+      padding: 14px 66px 14px 14px;
+    }
   }
 }
 
@@ -72,11 +82,14 @@
   #start .toc, .skip-link, .noscript-banner, .section-actions, .chapter-pager,
   .copy-btn, .code-head, .zoom-hint, .read-time-pill, .abstract, #cmdPalette, .lab-launch-pill,
   .clock-lab, .soc-hint, .mobile-toc, .glossary-tip, #drawerBackdrop,
+  .results-table-tools, .trace-meta, .row-sel-badge, .spot-icon-btn,
   #course .site-header, #course .landing-host, #course .manual-subbar,
   #course .mast, #course .tools, #course .resume-bar, #course .outline,
   #course .center, #course .manual-toc, #course .read-progress, #course .back-to-top {
     display: none !important;
   }
+  .results-table .col-extra { display: table-cell !important; }
+  .table-scroll-wrap { overflow: visible !important; border: 0 !important; box-shadow: none !important; }
   .gloss-term { border-bottom: 0 !important; color: inherit !important; }
   #course, #course .work, #course .workspace-host, #course .manual-host, #course .manual-pane {
     display: contents !important;

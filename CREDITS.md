@@ -1,35 +1,35 @@
-# Made by C7 Team
+# Made by the C7 Team
 
 [Back to riscVisualizer](README.md) · [★ Star riscVisualizer on GitHub](https://github.com/abdulrahman-111/riscVisualizer)
 
-The project began with a single-cycle RISC-V processor. Each member designed part of the datapath that students can now explore in riscVisualizer.
+Five specialized hardware and systems architects built the C7 RV32I processor from digital logic gates to MiniOS — each owning a distinct subsystem that students can trace live in riscVisualizer.
 
 ## Special thanks to AG and Z7
 
-### [Abdelrahman Gomaa (AG)](https://github.com/abdulrahman-111)
+### [Abdelrahman Gomaa (AG)](https://github.com/abdulrahman-111) — Chief Pipeline & Performance Architect
 
-AG built the branch-equality logic and integrated the original processor. He developed the [five-stage Logisim pipeline](Hardware/Logisim/Ag/Pipelined/Main.circ) and [pipelined Verilog core](Hardware/PipeLined_RTL/), worked on the original Pipeline Lab and UART demo, and documented the [CPU benchmarks](benchmarks/comparison/).
+AG took C7 from a single-cycle datapath to a five-stage pipelined processor. He built the branch-equality logic and integrated the original processor, developed the [five-stage Logisim pipeline](Hardware/Logisim/Ag/Pipelined/Main.circ) and [pipelined Verilog core](Hardware/PipeLined_RTL/), created the original Pipeline Lab and UART demo, and engineered the matched [RTL benchmarks and ECP5-25K timing study](benchmarks/comparison/).
 
-### [Ziad Ahmed (Z7)](https://github.com/Ziad-7)
+### [Ziad Ahmed (Z7)](https://github.com/Ziad-7) — Chief Visualizer & Datapath Storage Architect
 
-Z7 built the register file and data memory, expanded the [single-cycle Logisim processor](Hardware/Logisim/Z7/CPU.circ) and worked on the [Verilog design](Hardware/Single_cycle_RTL/). He developed the [interactive visualizer](Hardware/Visualizer/), including its guided lessons, pipeline history, GPIO controls and sound effects.
+Z7 built the processor’s architectural storage — the register file and data memory — expanded the [single-cycle Logisim processor](Hardware/Logisim/Z7/CPU.circ) and worked on the [single-cycle Verilog RTL](Hardware/Single_cycle_RTL/). He created the [interactive riscVisualizer desktop studio](Hardware/Visualizer/), including its ten guided lessons, 512-cycle pipeline history, interactive GPIO board controls, and clock-edge audio feedback.
 
-## Processor design team
+## Core Architecture & MiniOS Specialists
 
-### Seif Haytham
+### [Seif Haytham (SH)](https://github.com/SEIF-HAYTHAM) — Arithmetic Core & Kernel Concurrency Architect
 
-Seif designed the arithmetic logic unit (ALU) and its decoder. In **Data forwarding**, watch how the processor selects the operands for an addition before both values reach the register file.
+Seif engineered the processor’s execution heart: the 32-bit Arithmetic Logic Unit (ALU) and its RV32I operation decoder. In **Data forwarding**, watch his execution core consume bypassed operands before results reach the register file. On the OS layer, he built MiniOS kernel services and task synchronization.
 
-### Abdelrahman Essmat
+### [Abdelrahman Essmat (AE)](https://github.com/abdelrahmanessmat10) — Fetch, CLINT Timing & Trap Systems Architect
 
-Abdelrahman designed the program counter, instruction memory and multiplexers. In **Branch flush**, follow the program counter as the processor switches from sequential fetch to the branch target.
+Abdelrahman engineered instruction delivery and preemptive timing: the Program Counter (PC), instruction memory, and datapath multiplexers, plus the 64-bit CLINT machine timer (`mtime` / `mtimecmp`) and interrupt trap handling. In **Branch flush** and **Timer interrupt**, follow his PC redirect and `mepc` / `MRET` return paths.
 
-### Mohamed Allam
+### [Mohamed Allam (MA)](https://github.com/mohammedwagih2004-creator) — Instruction Decode & Serial I/O Systems Architect
 
-Mohamed designed the immediate generator and control unit. In **Memory operations**, follow how the processor uses the offset encoded in an instruction to calculate a memory address.
+Mohamed engineered the decode front end and serial I/O: the RV32I Immediate Generator (I, S, B, U, and J formats) and main Control Unit, alongside the MiniOS virtual UART driver (`0x10000000`) and interactive serial console. In **Memory operations** and **GPIO and UART**, follow his decoded offsets and live terminal traffic.
 
-## MiniOS contributors
+## MiniOS origin
 
-The **MiniOS boot** lesson runs an image from the [original C7 project](https://github.com/Ziad-7/C7/tree/6b0343d3e712a0ac143a8c4d9f9c1637a0e74318/Software). Thanks to Seif Haytham for kernel services and synchronization, Abdelrahman Essmat for timer and interrupt handling, **mohammedwagih2004-creator** for the UART driver and interactive console, and AG for system integration and verification.
+The **MiniOS boot** lesson runs an image from the [original C7 project](https://github.com/Ziad-7/C7/tree/6b0343d3e712a0ac143a8c4d9f9c1637a0e74318/Software), bringing together Seif Haytham’s kernel synchronization, Abdelrahman Essmat’s timer and interrupt subsystem, Mohamed Allam’s (`@mohammedwagih2004-creator`) UART driver and console, and AG’s system integration and verification.
 
 If riscVisualizer helped you teach or understand a processor, [open the repository](https://github.com/abdulrahman-111/riscVisualizer) and select **Star**.

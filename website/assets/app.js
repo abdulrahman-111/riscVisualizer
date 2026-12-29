@@ -3,24 +3,9 @@
   const q = (s, root = document) => root.querySelector(s);
   const all = (s, root = document) => [...root.querySelectorAll(s)];
 
-  // Cycle 5-7 trace data for Chapter 2.1 inline trace widget
-  const TRACE_DATA = [
-    {
-      cycle: 5,
-      stages: ['ADDI', 'ADD', 'LW', 'SW', 'ADDI'],
-      explain: 'The load computes its address. Hold ADD in Decode for one clock edge.'
-    },
-    {
-      cycle: 6,
-      stages: ['ADDI', 'ADD', 'Bubble', 'LW', 'SW'],
-      explain: 'The PC holds. The load reads 42 from RAM while Execute holds an empty bubble.'
-    },
-    {
-      cycle: 7,
-      stages: ['Next', 'ADDI', 'ADD', 'Bubble', 'LW'],
-      explain: 'Writeback forwards 42 to Execute. The adder computes 42 + 42 = 84; writeback updates x4 two cycles later.'
-    }
-  ];
+  const DATA = window.C7_DATA;
+  const PDF_URL = DATA.RELEASE.pdfUrl;
+  const TRACE_DATA = DATA.TRACE_FRAMES;
 
   // Search synonyms shared across sidebar filter and Command Palette (includes personas & hardware signals)
   const SYNONYMS = {
@@ -344,48 +329,53 @@
     document.addEventListener('scroll', hideTip, true);
   }
 
-  // Interactive Chapter 6.4 Clock Period & Speedup Explorer (for Doctors & Engineers)
+  // Interactive Chapter 6.4 Clock Period & Speedup Explorer (for Instructors & Engineers)
   function mountClockExplorer() {
     const sec = document.getElementById('clocks');
     if (!sec || sec.querySelector('.clock-lab')) return;
+    const timing = DATA.FPGA_TIMING;
+    const byId = id => DATA.BENCHMARKS.find(b => b.id === id);
     const WORKLOADS = [
-      { id: 'sched', label: 'Scheduled sum', single: 1283, pipe: 1797 },
-      { id: 'immed', label: 'Immediate sum', single: 1283, pipe: 2053 },
-      { id: 'count', label: 'Countdown', single: 514, pipe: 1028 },
-      { id: 'dep', label: 'Dependent ADDI', single: 61, pipe: 65 }
-    ];
+      byId('scheduled'),
+      byId('immediate'),
+      byId('countdown'),
+      byId('dependent')
+    ].filter(Boolean);
     const box = document.createElement('div');
     box.className = 'clock-lab reveal';
     box.innerHTML = `
       <div class="clock-lab-head">
         <div>
-          <span class="clock-lab-kicker">INTERACTIVE TIMING EXPLORER · T = CYCLES × PERIOD</span>
+          <span class="clock-lab-kicker">LIVE CALCULATION · ASSUMED FREQUENCIES · T = CYCLES × PERIOD</span>
           <h4>Compare Single-cycle vs. Pipeline execution time</h4>
         </div>
-        <button type="button" class="clock-reset-btn" id="clockResetBtn">Reset ECP5 median</button>
+        <div class="clock-preset-btns">
+          <button type="button" class="clock-reset-btn" id="clockSameFreqBtn">Same frequency (${timing.sameFrequencyMhz.toFixed(0)} MHz)</button>
+          <button type="button" class="clock-reset-btn" id="clockResetBtn">Reset ECP5 median</button>
+        </div>
       </div>
       <div class="clock-wl-row" role="tablist" aria-label="Benchmark workload">
         ${WORKLOADS.map((w, i) => `<button type="button" class="clock-wl-btn ${i === 0 ? 'is-active' : ''}" role="tab" aria-selected="${i === 0}" data-wl="${w.id}">${w.label}</button>`).join('')}
       </div>
       <div class="clock-sliders">
         <label class="clock-slider-item">
-          <div class="clock-slider-top"><span>Single-cycle Fmax</span><strong id="scMhzVal">25.93 MHz</strong></div>
-          <input id="scMhzInput" type="range" min="10" max="60" step="0.01" value="25.93">
-          <small id="scNsVal">Period: 38.57 ns</small>
+          <div class="clock-slider-top"><span>Single-cycle · Assumed clock frequency</span><strong id="scMhzVal">${timing.singleMedianMhz.toFixed(2)} MHz</strong></div>
+          <input id="scMhzInput" type="range" min="10" max="60" step="0.01" value="${timing.singleMedianMhz}">
+          <small id="scNsVal">Period: ${timing.singleMedianNs.toFixed(2)} ns · ECP5 median Fmax: ${timing.singleMedianMhz.toFixed(2)} MHz</small>
         </label>
         <label class="clock-slider-item">
-          <div class="clock-slider-top"><span>Pipeline Fmax</span><strong id="plMhzVal">58.44 MHz</strong></div>
-          <input id="plMhzInput" type="range" min="20" max="120" step="0.01" value="58.44">
-          <small id="plNsVal">Period: 17.11 ns</small>
+          <div class="clock-slider-top"><span>Pipeline · Assumed clock frequency</span><strong id="plMhzVal">${timing.pipeMedianMhz.toFixed(2)} MHz</strong></div>
+          <input id="plMhzInput" type="range" min="20" max="120" step="0.01" value="${timing.pipeMedianMhz}">
+          <small id="plNsVal">Period: ${timing.pipeMedianNs.toFixed(2)} ns · ECP5 median Fmax: ${timing.pipeMedianMhz.toFixed(2)} MHz</small>
         </label>
       </div>
-      <div class="clock-results">
+      <div class="clock-results" aria-live="polite">
         <div class="clock-res-row">
-          <div class="clock-res-meta"><span>Single-cycle (<b id="scCycLbl">1,283</b> clocks)</span><strong id="scUsVal">49.48 µs</strong></div>
+          <div class="clock-res-meta"><span>Single-cycle (<b id="scCycLbl">1,283</b> measured clocks)</span><strong id="scUsVal">49.48 µs</strong></div>
           <div class="clock-bar-track"><i id="scBarFill" style="width:100%"></i></div>
         </div>
         <div class="clock-res-row">
-          <div class="clock-res-meta"><span>Pipelined (<b id="plCycLbl">1,797</b> clocks)</span><strong id="plUsVal">30.75 µs</strong></div>
+          <div class="clock-res-meta"><span>Pipelined (<b id="plCycLbl">1,797</b> measured clocks)</span><strong id="plUsVal">30.75 µs</strong></div>
           <div class="clock-bar-track"><i id="plBarFill" class="is-lime" style="width:62.1%"></i></div>
         </div>
       </div>
@@ -405,37 +395,32 @@
     function update() {
       const scMhz = parseFloat(scIn.value);
       const plMhz = parseFloat(plIn.value);
-      const scNs = 1000 / scMhz;
-      const plNs = 1000 / plMhz;
-      const scUs = (activeWl.single * scNs) / 1000;
-      const plUs = (activeWl.pipe * plNs) / 1000;
-      const maxUs = Math.max(scUs, plUs, 0.01);
-      const speedup = scUs / plUs;
-      const breakEven = activeWl.pipe / activeWl.single;
+      const res = DATA.computeClockComparison(activeWl, scMhz, plMhz);
+      const maxUs = Math.max(res.scUs, res.plUs, 0.01);
 
       box.querySelector('#scMhzVal').textContent = `${scMhz.toFixed(2)} MHz`;
       box.querySelector('#plMhzVal').textContent = `${plMhz.toFixed(2)} MHz`;
-      box.querySelector('#scNsVal').textContent = `Period: ${scNs.toFixed(2)} ns`;
-      box.querySelector('#plNsVal').textContent = `Period: ${plNs.toFixed(2)} ns`;
-      box.querySelector('#scCycLbl').textContent = activeWl.single.toLocaleString();
-      box.querySelector('#plCycLbl').textContent = activeWl.pipe.toLocaleString();
-      box.querySelector('#scUsVal').textContent = `${scUs.toFixed(2)} µs`;
-      box.querySelector('#plUsVal').textContent = `${plUs.toFixed(2)} µs`;
-      box.querySelector('#scBarFill').style.width = `${(scUs / maxUs) * 100}%`;
-      box.querySelector('#plBarFill').style.width = `${(plUs / maxUs) * 100}%`;
+      box.querySelector('#scNsVal').textContent = `Period: ${res.scNs.toFixed(2)} ns · Ref. ECP5 Fmax: ${timing.singleMedianMhz.toFixed(2)} MHz`;
+      box.querySelector('#plNsVal').textContent = `Period: ${res.plNs.toFixed(2)} ns · Ref. ECP5 Fmax: ${timing.pipeMedianMhz.toFixed(2)} MHz`;
+      box.querySelector('#scCycLbl').textContent = activeWl.singleCycles.toLocaleString();
+      box.querySelector('#plCycLbl').textContent = activeWl.pipeCycles.toLocaleString();
+      box.querySelector('#scUsVal').textContent = `${res.scUs.toFixed(2)} µs`;
+      box.querySelector('#plUsVal').textContent = `${res.plUs.toFixed(2)} µs`;
+      box.querySelector('#scBarFill').style.width = `${(res.scUs / maxUs) * 100}%`;
+      box.querySelector('#plBarFill').style.width = `${(res.plUs / maxUs) * 100}%`;
 
       const pill = box.querySelector('#clockSpeedup');
-      if (Math.abs(speedup - 1) < 0.015) {
+      if (Math.abs(res.speedup - 1) < 0.015) {
         pill.textContent = '1.00× — Tie';
         pill.className = 'clock-speedup-pill is-tie';
-      } else if (speedup > 1) {
-        pill.textContent = `${speedup.toFixed(2)}× faster (Pipeline wins)`;
+      } else if (res.speedup > 1) {
+        pill.textContent = `${res.speedup.toFixed(2)}× faster (Pipeline wins)`;
         pill.className = 'clock-speedup-pill is-lime';
       } else {
-        pill.textContent = `${(1 / speedup).toFixed(2)}× faster (Single-cycle wins)`;
+        pill.textContent = `${(1 / res.speedup).toFixed(2)}× faster (Single-cycle wins)`;
         pill.className = 'clock-speedup-pill is-warn';
       }
-      box.querySelector('#clockBreakeven').textContent = `Break-even Fmax ratio: ${breakEven.toFixed(2)}× (current: ${(plMhz / scMhz).toFixed(2)}×)`;
+      box.querySelector('#clockBreakeven').textContent = `Break-even frequency ratio: ${res.breakEven.toFixed(2)}× (assumed: ${res.freqRatio.toFixed(2)}×)`;
     }
 
     scIn.addEventListener('input', update);
@@ -452,13 +437,47 @@
         update();
         return;
       }
+      if (e.target.closest('#clockSameFreqBtn')) {
+        const same = timing.sameFrequencyMhz.toFixed(2);
+        scIn.value = same;
+        plIn.value = same;
+        update();
+        return;
+      }
       if (e.target.closest('#clockResetBtn')) {
-        scIn.value = '25.93';
-        plIn.value = '58.44';
+        scIn.value = String(timing.singleMedianMhz);
+        plIn.value = String(timing.pipeMedianMhz);
         update();
       }
     });
     update();
+  }
+
+  // Mobile-friendly view toggle & scroll hint for Chapter 6.2 8-column results table
+  function mountResultsTableControls() {
+    const tools = q('#resultsTableTools');
+    const wrap = q('#resultsTableWrap');
+    const table = wrap?.querySelector('.results-table');
+    const hint = q('#resultsScrollHint');
+    if (!tools || !wrap || !table) return;
+    tools.hidden = false;
+    function setMode(mode) {
+      const isCompact = mode === 'compact';
+      table.classList.toggle('is-compact-mobile', isCompact);
+      all('[data-res-view]', tools).forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.resView === mode));
+      });
+      if (hint) {
+        hint.textContent = isCompact
+          ? 'Showing key columns on narrow screens · Switch to All 8 columns for Retired, CPI, IPC & branches'
+          : 'Workload column stays pinned · Scroll horizontally to inspect IPC, stalls & branches →';
+      }
+    }
+    tools.addEventListener('click', e => {
+      const btn = e.target.closest('[data-res-view]');
+      if (btn) setMode(btn.dataset.resView);
+    });
+    setMode('compact');
   }
 
   // Interactive Chapter 5.1 Linked SoC Bus Diagram <-> Address Map Table
@@ -616,6 +635,7 @@
   enhanceCodeBlocks(q('main'));
   enhanceGlossary(sections);
   mountClockExplorer();
+  mountResultsTableControls();
   mountSocMapLink();
   saveStudied();
 
@@ -647,7 +667,7 @@
     const num = secIdx >= 0 ? navLinks[secIdx]?.querySelector('small')?.textContent || '' : '';
     const title = sec.querySelector('h1')?.textContent || sec.id;
     const headings = all('h3', sec);
-    const pdfUrl = window.C7_PDF_URL || '../docs/riscVisualizer.pdf';
+    const pdfUrl = PDF_URL;
     const pct = Math.round(((secIdx + 1) / Math.max(1, sections.length)) * 100);
     const linksHtml = headings.length
       ? headings.map(h => `<a href="#${h.id}" data-toc-target="${h.id}">${h.textContent}</a>`).join('')
@@ -657,7 +677,7 @@
       manualState.toc.innerHTML = `
         <div class="toc-top-row">
           <span class="toc-heading">On this page</span>
-          <span class="toc-counter">${secIdx + 1} / ${sections.length}</span>
+          <span class="toc-counter">Chapter ${secIdx + 1} of ${sections.length}</span>
         </div>
         <div class="toc-meter" aria-hidden="true"><i style="width:${pct}%"></i></div>
         <div class="toc-chapter-name">${num ? `<span class="toc-num">${num}</span>` : ''}${title}</div>
@@ -673,9 +693,8 @@
         </div>`;
     }
     if (manualState.mobileToc) {
-      const pdfUrl = window.C7_PDF_URL || '../docs/riscVisualizer.pdf';
       manualState.mobileToc.innerHTML = `
-        <div class="mtoc-head"><span>On this page</span><small>${secIdx + 1} / ${sections.length}</small></div>
+        <div class="mtoc-head"><span>On this page</span><small>Chapter ${secIdx + 1} of ${sections.length}</small></div>
         <nav aria-label="On this page">${linksHtml}</nav>
         <div class="mtoc-foot"><a href="${pdfUrl}">↓ PDF (24 pp.)</a><a href="#home">← Overview</a></div>`;
     }
@@ -797,8 +816,11 @@
         if (subEl) {
           const paneTop = manualState.pane.getBoundingClientRect().top;
           const subH = manualState.pane.querySelector('.manual-subbar')?.offsetHeight || 0;
-          const y = subEl.getBoundingClientRect().top - paneTop + manualState.pane.scrollTop - (subH + 24);
+          const y = subEl.getBoundingClientRect().top - paneTop + manualState.pane.scrollTop - (subH + 28);
           manualState.pane.scrollTo({ top: Math.max(0, y), behavior: smooth ? 'smooth' : 'auto' });
+          if (subEl.hasAttribute('tabindex')) {
+            try { subEl.focus({ preventScroll: true }); } catch {}
+          }
         } else if (isSingle || sec === sections[0]) {
           manualState.pane.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
         } else {
@@ -927,24 +949,60 @@
     };
   });
 
-  // Inline trace widget in Chapter 2.1
-  function showManualTrace(n) {
-    const item = TRACE_DATA.find(t => t.cycle === n) || TRACE_DATA[1];
+  // Inline trace widget in Chapter 2.1 (synced with trace table & shareable deep links)
+  let activeManualTraceCycle = 6;
+  function showManualTrace(n, syncUrl = false) {
+    const valid = DATA.parseTraceCycle(n) || 6;
+    activeManualTraceCycle = valid;
+    const item = TRACE_DATA.find(t => t.cycle === valid) || TRACE_DATA[1];
     const slots = q('#slots');
+    const promptEl = q('#tracePrompt');
     const explain = q('#explain');
+    const selLbl = q('#traceSelectedLbl');
     if (slots) {
-      slots.innerHTML = ['IF', 'ID', 'EX', 'MEM', 'WB']
-        .map((x, i) => {
-          const val = item.stages[i];
-          const cls = val === 'Bubble' ? 'is-bubble' : ((n === 7 && (x === 'EX' || x === 'WB')) || (n === 5 && x === 'EX') ? 'is-active-stage' : '');
-          return `<div class="${cls}"><b>${x}</b>${val}</div>`;
+      slots.innerHTML = item.stages
+        .map((st, i) => {
+          const val = item.manualStages[i];
+          const cls = val === 'Bubble'
+            ? 'is-bubble'
+            : ((valid === 7 && (st.code === 'EX' || st.code === 'WB')) || (valid === 5 && st.code === 'EX') ? 'is-active-stage' : '');
+          return `<div class="${cls}"><b>${st.num} · ${st.code}</b><span class="slot-ins">${val}</span><small class="slot-val">${st.value}</small></div>`;
         }).join('');
     }
-    if (explain) explain.textContent = `Cycle ${n} — ${item.explain}`;
-    all('main [data-cycle]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.cycle === n)));
+    if (selLbl) selLbl.textContent = `Cycle ${valid} · Selected`;
+    if (promptEl) promptEl.textContent = item.prompt;
+    if (explain) explain.textContent = `Cycle ${valid} — ${item.evidence}`;
+    all('main [data-cycle]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.cycle === valid)));
+
+    // Highlight matching row in Chapter 2.1 trace table with both visual outline and explicit text label
+    all('#architecture .trace-table tbody tr[data-trace-row]').forEach(tr => {
+      const isMatch = +tr.dataset.traceRow === valid;
+      tr.classList.toggle('is-selected-row', isMatch);
+      tr.setAttribute('aria-current', isMatch ? 'true' : 'false');
+      const headCell = tr.querySelector('th[scope="row"]');
+      if (headCell) {
+        const cyc = tr.dataset.traceRow;
+        headCell.innerHTML = isMatch
+          ? `${cyc} <span class="row-sel-badge">Selected</span>`
+          : cyc;
+      }
+    });
+
+    if (syncUrl && location.hash.startsWith('#architecture')) {
+      try {
+        history.replaceState(null, '', `#architecture/trace/${valid}`);
+      } catch {}
+    }
   }
-  all('main [data-cycle]').forEach(b => { b.onclick = () => showManualTrace(+b.dataset.cycle); });
-  showManualTrace(6);
+  all('main [data-cycle]').forEach(b => { b.onclick = () => showManualTrace(+b.dataset.cycle, true); });
+  const copyTraceBtn = q('#copyTraceLinkBtn');
+  if (copyTraceBtn) {
+    copyTraceBtn.onclick = () => {
+      const url = location.href.split('#')[0] + `#architecture/trace/${activeManualTraceCycle}`;
+      copyText(url, copyTraceBtn, 'Copied ✓');
+    };
+  }
+  showManualTrace(6, false);
 
   // Ensure all lazy images load and reveals are visible before printing the 24-page PDF
   addEventListener('beforeprint', () => {
@@ -975,6 +1033,7 @@
     initManualShell,
     scrollToManualSection,
     refreshManualScroll,
+    showManualTrace,
     getActiveManualId: () => manualState.activeId
   };
 })();

@@ -1,12 +1,20 @@
 name: Publish website
 
 on:
+  pull_request:
+    paths:
+      - 'website/**'
+      - 'docs/signing.md'
+      - 'docs/riscVisualizer.pdf'
+      - 'benchmarks/comparison/README.md'
+      - '.github/workflows/pages.yml'
   push:
     branches: [main]
     paths:
       - 'website/**'
       - 'docs/signing.md'
       - 'docs/riscVisualizer.pdf'
+      - 'benchmarks/comparison/README.md'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -20,8 +28,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check local preview, staged Pages build, links and benchmark dataset
+        run: python3 website/tests/check_site.py
+      - name: Install Playwright Chromium and run website browser suite
+        run: |
+          python3 -m pip install --quiet playwright
+          python3 -m playwright install chromium --with-deps
+          python3 website/tests/test_browser.py
+
   publish:
-    if: github.ref == 'refs/heads/main'
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -33,7 +59,8 @@ jobs:
       - name: Publish the manual and policy at their existing URLs
         run: |
           cp docs/riscVisualizer.pdf docs/signing.md website/
-          sed -i 's|\.\./docs/riscVisualizer\.pdf|riscVisualizer.pdf|g' website/index.html website/assets/course.js
+          sed -i 's|\.\./docs/riscVisualizer\.pdf|riscVisualizer.pdf|g' website/index.html website/assets/data.js
+          ! grep -rn '\.\./docs/riscVisualizer\.pdf' website/index.html website/assets/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: website
