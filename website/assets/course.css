@@ -2349,10 +2349,10 @@
   .cmd-head input { margin: 0; border: 0; background: transparent; padding: 4px 2px; font-size: 15px; flex: 1; color: var(--ink); }
   .cmd-head input:focus { outline: none; }
   .cmd-head button { padding: 4px 9px; font-size: 12px; border-radius: 5px; }
-  .cmd-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
-  .cmd-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; }
+  .cmd-list { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .cmd-item { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; max-width: 100%; overflow: hidden; }
   .cmd-item:hover, .cmd-item.is-active { background: var(--select); border-color: var(--accent); }
-  .cmd-info { min-width: 0; flex: 1; }
+  .cmd-info { min-width: 0; max-width: 100%; flex: 1; overflow: hidden; }
   .cmd-title { font-weight: 650; font-size: 14px; color: var(--ink); }
   .cmd-group { font: 600 11px var(--font-mono); color: var(--mint); margin-left: 8px; }
   .cmd-snippet { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2560,7 +2560,17 @@
     #course .mtoc-trigger::before { content: "Page"; font-size: 12px; }
     #course .mtoc-popover { position: fixed; top: 100px; left: 12px; right: 12px; width: auto; }
     #course .chapter-pager { grid-template-columns: 1fr; }
-    .cmd-item { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .cmd-item { flex-direction: column; align-items: stretch; gap: 6px; }
+    .cmd-info { width: 100%; flex: 0 0 auto; }
+    .cmd-title { white-space: normal; overflow-wrap: anywhere; }
+    .cmd-snippet {
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
     .cmd-btns { align-self: flex-end; }
   }
   @media (max-width: 400px) {
