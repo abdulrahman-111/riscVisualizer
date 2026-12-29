@@ -66,12 +66,14 @@
   }
   header, aside, dialog, #menu, .choices, .buttons, .note, .web,
   #start .toc, .skip-link, .noscript-banner, .section-actions, .chapter-pager,
-  .copy-btn, .abstract, #cmdPalette, .lab-launch-pill,
+  .copy-btn, .code-head, .zoom-hint, .read-time-pill, .abstract, #cmdPalette, .lab-launch-pill,
+  .clock-lab, .soc-hint, .mobile-toc, .glossary-tip, #drawerBackdrop,
   #course .site-header, #course .landing-host, #course .manual-subbar,
   #course .mast, #course .tools, #course .resume-bar, #course .outline,
   #course .center, #course .manual-toc, #course .read-progress, #course .back-to-top {
     display: none !important;
   }
+  .gloss-term { border-bottom: 0 !important; color: inherit !important; }
   #course, #course .work, #course .workspace-host, #course .manual-host, #course .manual-pane {
     display: contents !important;
   }

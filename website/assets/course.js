@@ -1,4 +1,4 @@
-/* riscVisualizer unified shell: Landing Page, single glass header, Full Manual reader, Ctrl+K search, and C7 Team cards */
+/* riscVisualizer: Codex-minimalist Landing Page, gliding navigation + chapter popover, Full Manual reader, and C7 Team */
 (() => {
   const C7 = window.C7;
   const PROJECT = 'https://github.com/abdulrahman-111/riscVisualizer';
@@ -26,80 +26,66 @@
     ['Reference & team', 19, 21]
   ];
 
-  // Crisp inline SVG icons (zero crude Unicode symbols)
   const ICONS = {
-    menu: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>',
-    search: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>',
-    download: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    menu: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>',
+    search: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>',
+    download: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
     github: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.02c-3.34.73-4.04-1.61-4.04-1.61a3.18 3.18 0 0 0-1.33-1.76c-1.09-.74.08-.73.08-.73a2.52 2.52 0 0 1 1.84 1.24 2.55 2.55 0 0 0 3.49 1 2.56 2.56 0 0 1 .76-1.61c-2.67-.3-5.47-1.33-5.47-5.93a4.64 4.64 0 0 1 1.24-3.22 4.31 4.31 0 0 1 .12-3.18s1.01-.32 3.3 1.23a11.38 11.38 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23a4.31 4.31 0 0 1 .12 3.18 4.64 4.64 0 0 1 1.24 3.22c0 4.61-2.81 5.63-5.48 5.92a2.86 2.86 0 0 1 .82 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg>',
-    arrowRight: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>',
-    book: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
-    pdf: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+    arrowRight: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>',
+    chevron: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>',
+    chevLeft: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>',
+    chevRight: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>',
+    pdf: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
     sidebar: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>',
     focus: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg>',
     zoom: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>'
   };
 
-  // Hero desktop showcase slides (all local high-res screenshots)
+  // Auto-advancing cinematic showcase views (minimal copy, crisp visuals)
   const SHOWCASE_VIEWS = [
     {
       id: 'rate',
-      label: 'Pipeline Timeline',
-      badge: 'Clock 36 · x2 = 1,496',
-      title: 'Pipeline fundamentals — 16 squares summed in 36 clocks',
-      caption: 'Watch five stages overlap every clock edge with live register inspection and 512-cycle history.',
+      label: 'Pipeline',
+      sub: '36 clocks · 16 squares',
       src: 'screenshots/visualizer/rate.png',
       alt: 'Pipeline fundamentals showing 16 squares summed in 36 clocks',
-      href: '#start',
-      cta: 'Read 1.1 Introduction'
+      href: '#start'
     },
     {
       id: 'hazard',
-      label: 'Hazard Detector',
-      badge: 'Cycle 5 · Interlock active',
-      title: 'Load-use stall — Hazard unit holds Fetch & Decode for one edge',
-      caption: 'Inspect pcWrite, ifIdWrite, and flushE before the bubble enters Execute on the next rising edge.',
+      label: 'Hazards',
+      sub: 'Cycle 5 · Interlock',
       src: 'screenshots/visualizer/pipeline.png',
-      alt: 'Cycle 5 hazard detector active before stall increments',
-      href: '#stall',
-      cta: 'Read 4.1 Load-use stall'
+      alt: 'Cycle 5 load-use hazard detector active before stall increments',
+      href: '#stall'
     },
     {
       id: 'memory',
-      label: 'Memory Lanes',
-      badge: 'Cycle 14 · Little-endian',
-      title: 'Byte order & load width — LB, LBU, LH, LHU, SB, SH, SW',
-      caption: 'Verify byte-enable strobes and sign vs. zero extension directly in 128 KiB memory.',
+      label: 'Memory',
+      sub: 'Byte & halfword lanes',
       src: 'screenshots/visualizer/memory.png',
-      alt: 'Memory operations showing byte and halfword stores in RAM lanes',
-      href: '#memory',
-      cta: 'Read 4.2 Memory operations'
+      alt: 'Little-endian byte and halfword stores in RAM lanes',
+      href: '#memory'
     },
     {
       id: 'io',
-      label: 'GPIO & UART',
-      badge: 'Mirror mode · Switches A5',
-      title: 'Memory-mapped peripherals — Switches, LEDs, and serial console',
-      caption: 'Toggle switches while paused, resume the clock, and trace ASCII characters through UART.',
+      label: 'Peripherals',
+      sub: 'GPIO switches & UART',
       src: 'screenshots/visualizer/gpio.png',
       alt: 'GPIO board mirror mode showing switches and LED registers',
-      href: '#io',
-      cta: 'Read 5.2 GPIO and UART'
+      href: '#io'
     },
     {
       id: 'minios',
-      label: 'MiniOS Tasks',
-      badge: 'CLINT IRQ · Preemptive',
-      title: 'MiniOS task switching — Timer traps and interactive shell',
-      caption: 'Trace hardware trap entry (mepc, mcause) through kernel context switches and run ps in Terminal.',
+      label: 'MiniOS',
+      sub: 'CLINT IRQ · Preemptive',
       src: 'screenshots/visualizer/tasks.png',
       alt: 'MiniOS Tasks view showing bundled operating system scheduler state',
-      href: '#kernel',
-      cta: 'Read 5.4 MiniOS boot'
+      href: '#kernel'
     }
   ];
 
-  // Animated hero pipeline trace frames (Cycles 5, 6, 7 from Chapter 2.1)
+  // Animated 5-stage pipeline hardware frames (Cycles 5, 6, 7)
   const HERO_TRACE = [
     {
       cycle: 5,
@@ -112,12 +98,12 @@
         { code: 'MEM', ins: 'SW x2,256(x1)', sub: 'write 42', state: '' },
         { code: 'WB', ins: 'ADDI x2', sub: 'commit', state: '' }
       ],
-      fwd: '',
-      explain: 'Cycle 5 — LW computes address 0x80000100 in EX; hazard unit detects ID needs x3 and holds PC + IF/ID.'
+      fwd: false,
+      explain: 'LW computes address in EX; hazard unit holds PC and Decode.'
     },
     {
       cycle: 6,
-      status: 'STALL · BUBBLE IN EX',
+      status: 'STALL · BUBBLE',
       statusClass: 'is-caution',
       stages: [
         { code: 'IF', ins: 'ADDI', sub: 'PC held', state: 'is-held' },
@@ -126,26 +112,77 @@
         { code: 'MEM', ins: 'LW x3', sub: 'reads 42', state: 'is-active' },
         { code: 'WB', ins: 'SW x2', sub: 'retire', state: '' }
       ],
-      fwd: '',
-      explain: 'Cycle 6 — PC and Decode hold steady; Execute runs an empty bubble while LW reads 42 from RAM.'
+      fwd: false,
+      explain: 'EX executes a bubble while LW reads 42 from RAM.'
     },
     {
       cycle: 7,
-      status: 'WB → EX FORWARD (42)',
+      status: 'WB → EX FORWARD',
       statusClass: 'is-lime',
       stages: [
         { code: 'IF', ins: 'NEXT', sub: 'resumed', state: '' },
         { code: 'ID', ins: 'ADDI', sub: 'decoded', state: '' },
         { code: 'EX', ins: 'ADD x4,x3,x2', sub: '42 + 42 = 84', state: 'is-active' },
         { code: 'MEM', ins: 'BUBBLE', sub: 'nop', state: 'is-bubble' },
-        { code: 'WB', ins: 'LW x3 = 42', sub: 'forwards → EX', state: 'is-fwd' }
+        { code: 'WB', ins: 'LW x3 = 42', sub: 'bypass → EX', state: 'is-fwd' }
       ],
-      fwd: 'wb-ex',
-      explain: 'Cycle 7 — Forwarding path routes loaded value 42 from Writeback directly into EX so ADD computes 84.'
+      fwd: true,
+      explain: 'Writeback forwards 42 directly into EX — ADD produces 84.'
     }
   ];
 
-  // Interactive clickable C7 Team cards (used on both Landing Page and Appendix B)
+  // Target audience tracks for Students, Doctors & Instructors, and Hardware Engineers
+  const AUDIENCE_TRACKS = {
+    students: {
+      label: 'Students',
+      subtitle: 'Computer Architecture & ECE — go from first warmup to MiniOS.',
+      steps: [
+        ['01', 'Run the 5-instruction warmup', 'Launch Windows x64, verify x1..x5 = 10..50, and step clock edges.', '#guide', 'Quick start'],
+        ['02', 'Trace stalls & byte lanes', 'Follow Cycle 5–7 load-use bubbles and little-endian LB/LBU/SH stores.', '#stall', 'Lab 1 & 2'],
+        ['03', 'Track chapters & terms', 'Mark chapters studied and hover highlighted terms like CPI, flushE, and mepc.', '#architecture', 'Pipeline stages']
+      ]
+    },
+    doctors: {
+      label: 'Doctors & Instructors',
+      subtitle: 'University Faculty & TAs — built for lecture halls and lab grading.',
+      steps: [
+        ['01', 'Project cleanly in lectures', 'Use F11 fullscreen in the app or A+ text scale inside the web manual.', '#controls', 'Controls & F11'],
+        ['02', 'Demo timing live in class', 'Drag Single-cycle vs. Pipeline MHz sliders to prove T = Cycles × Period.', '#clocks', 'Clock explorer'],
+        ['03', 'Grade with exact checkpoints', 'Verify x2 = 1,496 (clk 36), x4 = 84 (1 stall), or hand out the 24-pp. A4 PDF.', PDF_URL, 'PDF (24 pp.)']
+      ]
+    },
+    engineers: {
+      label: 'Engineers',
+      subtitle: 'RTL, FPGA & Embedded — inspect synthesizable Verilog and ECP5 timing.',
+      steps: [
+        ['01', 'Audit standalone Verilog RTL', 'Review writeback muxing, MEM/WB forwarding priority, and interlock equations.', '#rtl', 'Verilog RTL'],
+        ['02', 'Reproduce matched benchmarks', 'Run python benchmarks/comparison/run.py and the 40-bench regression suite.', '#methods', 'Benchmarks'],
+        ['03', 'Verify SoC bus & routing', 'Inspect the 128 KiB memory map, 64-bit CLINT IRQ, and ECP5-25K Fmax seeds.', '#soc', 'SoC & timing']
+      ]
+    }
+  };
+
+  // Interactive morphing benchmark states
+  const BENCH_MODES = {
+    immediate: {
+      clocks: 2053,
+      stalls: '256 stalls',
+      delta: 'Baseline · 1.600 CPI',
+      pct: 100,
+      lime: false,
+      code: `lw   x3, 0(x0)\n<mark class="is-warn">add  x2, x2, x3   # stall ×256</mark>\naddi x1, x1, -1`
+    },
+    scheduled: {
+      clocks: 1797,
+      stalls: '0 stalls',
+      delta: '−12.47% clocks · +14.25% throughput',
+      pct: 87.53,
+      lime: true,
+      code: `lw   x3, 0(x0)\n<mark class="is-good">addi x1, x1, -1   # fills load slot</mark>\nadd  x2, x2, x3`
+    }
+  };
+
+  // Interactive clickable C7 Team cards with role-based architectural credits (shared on Landing Page & Appendix B)
   const TEAM_MEMBERS = [
     {
       id: 'ag',
@@ -154,9 +191,10 @@
       alias: 'AG',
       username: 'abdulrahman-111',
       github: 'https://github.com/abdulrahman-111',
-      badge: 'Special thanks',
+      role: 'Lead Architect',
+      lead: true,
       focus: 'Pipeline, Integration & Benchmarks',
-      summary: 'Led the 5-stage pipeline, system integration, and benchmark study.',
+      summary: 'Led the 5-stage pipeline architecture, system integration, and RTL benchmark study.',
       contributions: [
         'Branch-equality logic & original processor integration',
         'Five-stage Logisim pipeline & pipelined Verilog RTL',
@@ -172,9 +210,10 @@
       alias: 'Z7',
       username: 'Ziad-7',
       github: 'https://github.com/Ziad-7',
-      badge: 'Special thanks',
+      role: 'Lead Developer',
+      lead: true,
       focus: 'Single-Cycle CPU & Guided Visualizer',
-      summary: 'Built the interactive riscVisualizer desktop app and expanded single-cycle CPU.',
+      summary: 'Led the interactive riscVisualizer desktop app and expanded single-cycle CPU.',
       contributions: [
         'Register file, data memory & extended Z7 single-cycle CPU',
         'Single-cycle Verilog RTL design & verification',
@@ -190,9 +229,10 @@
       alias: '',
       username: 'SEIF-HAYTHAM',
       github: 'https://github.com/SEIF-HAYTHAM',
-      badge: '',
+      role: 'Core Engineer',
+      lead: false,
       focus: 'ALU & MiniOS Kernel Services',
-      summary: 'Designed the arithmetic core and MiniOS kernel synchronization.',
+      summary: 'Engineered the 32-bit arithmetic core and MiniOS kernel synchronization.',
       contributions: [
         '32-bit Arithmetic Logic Unit (ALU)',
         'RV32I ALU operation decoder',
@@ -208,9 +248,10 @@
       alias: '',
       username: 'abdelrahmanessmat10',
       github: 'https://github.com/abdelrahmanessmat10',
-      badge: '',
+      role: 'Systems Engineer',
+      lead: false,
       focus: 'Fetch Path, Timer & Interrupts',
-      summary: 'Built instruction fetch hardware and preemptive timer traps.',
+      summary: 'Engineered instruction fetch hardware and preemptive CLINT timer traps.',
       contributions: [
         'Program Counter (PC) & redirect logic',
         'Instruction memory & datapath multiplexers',
@@ -226,9 +267,10 @@
       alias: '',
       username: 'mohammedwagih2004-creator',
       github: 'https://github.com/mohammedwagih2004-creator',
-      badge: '',
+      role: 'Systems Engineer',
+      lead: false,
       focus: 'Control Unit, ImmGen & UART',
-      summary: 'Built decode control hardware and the MiniOS serial console.',
+      summary: 'Engineered decode control hardware and the MiniOS serial console.',
       contributions: [
         'RV32I Immediate Generator (I/S/B/U/J formats)',
         'Main control unit signal decoding',
@@ -243,6 +285,13 @@
     return `<span class="member-avatar" aria-hidden="true">${m.initials}<img src="https://github.com/${m.username}.png?size=128" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>`;
   }
 
+  function avatarStackHtml(label = 'Engineered by the C7 Team') {
+    return `<a class="avatar-stack" href="#people" aria-label="Meet the five C7 Team engineers" title="Built by the C7 Team: AG, Z7, Seif Haytham, Abdelrahman Essmat, Mohamed Allam">
+      ${TEAM_MEMBERS.map(m => `<span class="mini-av">${m.initials}<img src="https://github.com/${m.username}.png?size=64" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>`).join('')}
+      <span class="stack-lbl">${label}</span>
+    </a>`;
+  }
+
   function renderTeamCards(container) {
     if (!container) return;
     let selectedId = 'ag';
@@ -250,8 +299,8 @@
     shell.className = 'team-shell';
     shell.innerHTML = `
       <div class="team-banner">
-        <h3>Made by the C7 Team</h3>
-        <span class="team-thanks-pill">Special thanks to <a href="https://github.com/abdulrahman-111" target="_blank" rel="noopener">AG</a> &amp; <a href="https://github.com/Ziad-7" target="_blank" rel="noopener">Z7</a> · Click any card to inspect contributions</span>
+        <h3>C7 Engineering Team</h3>
+        <span class="team-thanks-pill">5 contributors · Hardware, RTL, Visualizer &amp; MiniOS · Select a member</span>
       </div>
       <div class="team-cards" role="tablist" aria-label="C7 Team members"></div>
       <div class="member-spotlight" role="tabpanel" aria-live="polite"></div>`;
@@ -263,7 +312,7 @@
       const active = TEAM_MEMBERS.find(m => m.id === selectedId) || TEAM_MEMBERS[0];
       cardsWrap.innerHTML = TEAM_MEMBERS.map(m => {
         const sel = m.id === active.id;
-        return `<button type="button" class="member-card ${sel ? 'is-selected' : ''} ${m.badge ? 'is-featured' : ''}" role="tab" aria-selected="${sel}" data-member="${m.id}">
+        return `<button type="button" class="member-card ${sel ? 'is-selected' : ''} ${m.lead ? 'is-featured' : ''}" role="tab" aria-selected="${sel}" data-member="${m.id}">
           <div class="member-card-top">
             ${avatarHtml(m)}
             <div class="member-id">
@@ -271,9 +320,9 @@
               <span class="member-handle">@${m.username}</span>
             </div>
           </div>
-          ${m.badge ? `<span class="member-tag">${m.badge}</span>` : ''}
+          <span class="member-tag ${m.lead ? 'is-lead' : ''}">${m.role}</span>
           <div class="member-focus">${m.focus}</div>
-          <span class="member-cta">${sel ? 'Showing contribution ●' : 'View contribution ▸'}</span>
+          <span class="member-cta">${sel ? 'Active ●' : 'Contributions ▸'}</span>
         </button>`;
       }).join('');
 
@@ -286,16 +335,16 @@
           <div class="spotlight-who">
             ${avatarHtml(active)}
             <div>
-              <h4>${active.name}${active.alias ? ` (${active.alias})` : ''}</h4>
+              <h4>${active.name}${active.alias ? ` (${active.alias})` : ''} <span class="spot-role-pill">${active.role}</span></h4>
               <p>${active.summary}</p>
             </div>
           </div>
-          <a class="gh-handle" href="${active.github}" target="_blank" rel="noopener">GitHub · @${active.username} ↗</a>
+          <a class="gh-handle" href="${active.github}" target="_blank" rel="noopener">@${active.username} ↗</a>
         </div>
         <ul class="contrib-list">${active.contributions.map(c => `<li>${c}</li>`).join('')}</ul>
         <div class="spotlight-links">
-          <a class="gh-primary" href="${active.github}" target="_blank" rel="noopener">Open GitHub profile ↗</a>
-          ${active.links.map(([label, href]) => `<a href="${href}">Read ${label} ›</a>`).join('')}
+          <a class="gh-primary" href="${active.github}" target="_blank" rel="noopener">GitHub ↗</a>
+          ${active.links.map(([label, href]) => `<a href="${href}">${label} ›</a>`).join('')}
         </div>`;
     }
 
@@ -321,381 +370,298 @@
     container.append(shell);
   }
 
+  function buildPopoverHtml() {
+    const items = [
+      ['01', 'Getting started', 'Install, warmup & controls', '#start'],
+      ['02', 'CPU architecture', '5 stages, Z7 & AG circuits', '#architecture'],
+      ['03', 'Verilog RTL', 'Writeback, forwarding & hazards', '#rtl'],
+      ['04', 'Pipeline & memory', 'Load-use stall & byte lanes', '#stall'],
+      ['05', 'System on chip', 'Bus, GPIO, UART, Timer, MiniOS', '#soc'],
+      ['06', 'Benchmarks', 'Matched RTL & ECP5 timing', '#methods'],
+      ['A–B', 'Reference & team', 'Troubleshooting & C7 credits', '#support']
+    ];
+    return `
+      <div class="nav-pop-grid">
+        ${items.map(([n, t, d, href]) => `
+          <a class="nav-pop-item" href="${href}">
+            <span class="nav-pop-num">${n}</span>
+            <span><strong>${t}</strong><small>${d}</small></span>
+          </a>`).join('')}
+      </div>
+      <div class="nav-pop-foot">
+        <a href="#start">Open all 21 chapters →</a>
+        <a href="${PDF_URL}">${ICONS.pdf}<span>PDF (24 pp.)</span></a>
+      </div>`;
+  }
+
   function buildLandingHtml() {
     return `
-      <div class="lp-wrap">
-        <section class="lp-hero" aria-label="riscVisualizer overview">
-          <div class="lp-hero-bg" aria-hidden="true">
-            <div class="lp-grid"></div>
-            <div class="lp-orb lp-orb-a"></div>
-            <div class="lp-orb lp-orb-b"></div>
+      <div class="cx-wrap">
+        <!-- 1. CODEX-MINIMALIST HERO -->
+        <section class="cx-hero" aria-label="riscVisualizer overview">
+          <div class="cx-hero-bg" aria-hidden="true">
+            <div class="cx-dots"></div>
+            <div class="cx-aurora cx-aurora-a"></div>
+            <div class="cx-aurora cx-aurora-b"></div>
+            <svg class="cx-beams" viewBox="0 0 1200 620" preserveAspectRatio="none">
+              <path class="cx-beam b1" d="M 0 140 H 340 L 410 210 H 820 L 890 140 H 1200" fill="none"/>
+              <path class="cx-beam b2" d="M 0 430 H 260 L 320 370 H 920 L 980 430 H 1200" fill="none"/>
+              <path class="cx-beam b3" d="M 600 0 V 180 L 660 240 V 620" fill="none"/>
+            </svg>
           </div>
 
-          <div class="lp-hero-inner">
-            <div class="lp-eyebrow lp-anim" style="--d:0ms">
-              <span class="lp-pulse-dot" aria-hidden="true"></span>
-              <span>RV32I Processor Suite · v1.0.1 · Windows x64 &amp; Open RTL</span>
+          <div class="cx-hero-inner">
+            <div class="cx-pill cx-blur-in" style="--d:0ms">
+              <span class="cx-dot" aria-hidden="true"></span>
+              <span>v1.0.1 · Windows x64 · Open RTL</span>
             </div>
 
-            <h1 class="lp-h1 lp-anim" style="--d:60ms">
-              Watch every RV32I instruction <span class="lp-grad">flow through silicon.</span>
+            <h1 class="cx-h1 cx-blur-in" style="--d:70ms">
+              See every cycle.<br><span class="cx-grad">RV32I, visualized.</span>
             </h1>
 
-            <p class="lp-sub lp-anim" style="--d:120ms">
-              Trace the 5-stage C7 pipeline cycle by cycle in the Windows simulator, inspect its Logisim circuits and Verilog RTL, and verify matched RTL benchmarks.
+            <p class="cx-sub cx-blur-in" style="--d:140ms">
+              Step through the C7 pipeline, circuits, Verilog RTL, and MiniOS live.
             </p>
 
-            <div class="lp-actions lp-anim" style="--d:180ms">
-              <a class="lp-btn lp-btn-primary" href="${EXE_URL}" aria-label="Download riscVisualizer for Windows x64">
-                ${ICONS.download}<span>Download for Windows · x64</span>
+            <div class="cx-cta-row cx-blur-in" style="--d:210ms">
+              <a class="cx-btn cx-btn-primary" href="${EXE_URL}" aria-label="Download riscVisualizer for Windows x64">
+                ${ICONS.download}<span>Download for Windows</span>
               </a>
-              <a class="lp-btn lp-btn-secondary" href="#start">
-                ${ICONS.book}<span>Read the Full Manual</span>${ICONS.arrowRight}
-              </a>
-              <a class="lp-btn lp-btn-ghost" href="${PDF_URL}">
-                ${ICONS.pdf}<span>PDF (24 pp.)</span>
+              <a class="cx-btn cx-btn-secondary" href="#start">
+                <span>Read the manual</span>${ICONS.arrowRight}
               </a>
             </div>
 
-            <div class="lp-meta lp-anim" style="--d:230ms">
-              <span>Windows 10 / 11 · 11.7 MB · MIT License</span>
-              <span class="lp-dot" aria-hidden="true">·</span>
+            <div class="cx-micro cx-blur-in" style="--d:260ms">
+              <a href="${PDF_URL}">PDF (24 pp.)</a>
+              <span>·</span>
               <a href="${RELEASE_URL}">Release notes</a>
-              <span class="lp-dot" aria-hidden="true">·</span>
+              <span>·</span>
               <a href="${SHA_URL}">SHA-256</a>
-              <span class="lp-dot" aria-hidden="true">·</span>
-              <a href="${SIGNING_URL}">Signing policy</a>
+              <span>·</span>
+              <a href="${SIGNING_URL}">Signing</a>
             </div>
 
-            <!-- Live Animated 5-Stage Pipeline Telemetry Ribbon -->
-            <div class="lp-pipe-card lp-anim" style="--d:280ms" id="heroPipeCard">
-              <div class="lp-pipe-head">
-                <div class="lp-pipe-title">
-                  <span class="lp-mono-kicker">LIVE PIPELINE TELEMETRY</span>
-                  <span class="lp-status-badge" id="heroPipeStatus">HAZARD DETECTED</span>
-                </div>
-                <div class="lp-pipe-controls">
-                  <button type="button" class="lp-cyc-btn" data-hero-cycle="5" aria-pressed="true">Cycle 5</button>
-                  <button type="button" class="lp-cyc-btn" data-hero-cycle="6" aria-pressed="false">Cycle 6</button>
-                  <button type="button" class="lp-cyc-btn" data-hero-cycle="7" aria-pressed="false">Cycle 7</button>
-                  <button type="button" class="lp-play-btn" id="heroPipeToggle" aria-pressed="true" title="Pause or resume cycle animation">❚❚ Auto</button>
+            <!-- Cinematic Full-Bleed Product Stage (No overlay clutter) -->
+            <div class="cx-stage cx-blur-in cx-spotlight" style="--d:310ms" id="heroStage">
+              <div class="cx-stage-chrome">
+                <div class="cx-chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="cx-chrome-label" id="heroStageLabel">riscVisualizer · Pipeline</span>
+                <div class="cx-chrome-right">
+                  <a class="cx-chrome-link" id="heroStageLink" href="#start">Chapter ›</a>
+                  <button type="button" class="cx-chrome-zoom" id="heroWinZoom" aria-label="Inspect full-size screenshot">${ICONS.zoom}</button>
                 </div>
               </div>
-              <div class="lp-pipe-stages" id="heroPipeStages"></div>
-              <svg class="lp-pipe-fwd-svg" id="heroPipeSvg" viewBox="0 0 800 46" aria-hidden="true">
+              <div class="cx-stage-media">
+                <img id="heroWinImg" src="${SHOWCASE_VIEWS[0].src}" alt="${SHOWCASE_VIEWS[0].alt}" width="1440" height="930" fetchpriority="high" decoding="async">
+              </div>
+              <div class="cx-stage-tabs" role="tablist" aria-label="Visualizer views">
+                ${SHOWCASE_VIEWS.map((v, idx) => `
+                  <button type="button" class="cx-tab ${idx === 0 ? 'is-active' : ''}" role="tab" aria-selected="${idx === 0}" data-view="${v.id}">
+                    <span class="cx-tab-bar" aria-hidden="true"><i></i></span>
+                    <strong>${v.label}</strong>
+                    <span>${v.sub}</span>
+                  </button>`).join('')}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. LIVE 5-STAGE PIPELINE HARDWARE VISUAL -->
+        <section class="cx-sec" aria-label="Live five-stage pipeline">
+          <div class="cx-container">
+            <div class="cx-head cx-reveal">
+              <span class="cx-kicker">DATAPATH</span>
+              <h2>Five stages. One clock.</h2>
+              <p>Watch a load-use stall resolve via WB → EX forwarding.</p>
+            </div>
+
+            <div class="cx-pipe-card cx-reveal cx-spotlight" id="heroPipeCard">
+              <div class="cx-pipe-top">
+                <span class="cx-status is-caution" id="heroPipeStatus">HAZARD DETECTED</span>
+                <div class="cx-pipe-btns">
+                  <button type="button" class="cx-cyc" data-hero-cycle="5" aria-pressed="true">Cycle 5</button>
+                  <button type="button" class="cx-cyc" data-hero-cycle="6" aria-pressed="false">Cycle 6</button>
+                  <button type="button" class="cx-cyc" data-hero-cycle="7" aria-pressed="false">Cycle 7</button>
+                  <button type="button" class="cx-cyc cx-cyc-play" id="heroPipeToggle" aria-pressed="true">❚❚ Auto</button>
+                </div>
+              </div>
+
+              <div class="cx-pipe-grid" id="heroPipeStages"></div>
+
+              <svg class="cx-fwd-svg" id="heroPipeSvg" viewBox="0 0 800 50" aria-hidden="true">
                 <defs>
-                  <marker id="lpFwdArr" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+                  <marker id="cxFwdArr" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
                     <path fill="currentColor" d="M0 0 L7 3.5 L0 7 Z"/>
                   </marker>
                 </defs>
-                <path class="lp-fwd-track" d="M 718 4 V 26 H 400 V 8" fill="none" stroke-width="2"/>
-                <path class="lp-fwd-beam" d="M 718 4 V 26 H 400 V 8" fill="none" stroke-width="2.5" marker-end="url(#lpFwdArr)"/>
-                <text x="559" y="41" class="lp-fwd-label">WB → EX FORWARDING PATH (x3 = 42)</text>
+                <path class="cx-fwd-track" d="M 718 4 V 28 H 400 V 8" fill="none" stroke-width="2"/>
+                <path class="cx-fwd-beam" d="M 718 4 V 28 H 400 V 8" fill="none" stroke-width="2.5" marker-end="url(#cxFwdArr)"/>
+                <circle class="cx-fwd-pulse" r="4">
+                  <animateMotion dur="1.3s" repeatCount="indefinite" path="M 718 4 V 28 H 400 V 8"/>
+                </circle>
+                <text x="559" y="44" class="cx-fwd-label">WB → EX BYPASS (x3 = 42)</text>
               </svg>
-              <div class="lp-pipe-explain" id="heroPipeExplain" aria-live="polite"></div>
-            </div>
 
-            <!-- Interactive Desktop App Preview Showcase -->
-            <div class="lp-window lp-anim" style="--d:340ms" id="heroWindow">
-              <div class="lp-win-bar">
-                <div class="lp-win-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-                <div class="lp-win-title" id="heroWinTitle">riscVisualizer · Pipeline fundamentals</div>
-                <button type="button" class="lp-win-zoom" id="heroWinZoom" aria-label="Inspect full-size screenshot">
-                  ${ICONS.zoom}<span>Inspect</span>
-                </button>
-              </div>
-              <div class="lp-win-tabs" role="tablist" aria-label="Desktop visualizer views">
-                ${SHOWCASE_VIEWS.map((v, idx) => `<button type="button" class="lp-win-tab ${idx === 0 ? 'is-active' : ''}" role="tab" aria-selected="${idx === 0}" data-view="${v.id}">${v.label}</button>`).join('')}
-              </div>
-              <div class="lp-win-stage">
-                <img id="heroWinImg" src="${SHOWCASE_VIEWS[0].src}" alt="${SHOWCASE_VIEWS[0].alt}" width="1440" height="930" decoding="async">
-                <div class="lp-win-badge" id="heroWinBadge">${SHOWCASE_VIEWS[0].badge}</div>
-              </div>
-              <div class="lp-win-foot">
-                <div>
-                  <strong id="heroWinHeadline">${SHOWCASE_VIEWS[0].title}</strong>
-                  <p id="heroWinCaption">${SHOWCASE_VIEWS[0].caption}</p>
-                </div>
-                <a class="lp-win-link" id="heroWinLink" href="${SHOWCASE_VIEWS[0].href}">${SHOWCASE_VIEWS[0].cta} ${ICONS.arrowRight}</a>
+              <div class="cx-pipe-foot">
+                <span id="heroPipeExplain" aria-live="polite"></span>
+                <a href="#architecture">Explore datapath ${ICONS.arrowRight}</a>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Key Telemetry Metrics Strip -->
-        <section class="lp-section lp-metrics-sec" aria-label="Key processor numbers">
-          <div class="lp-container">
-            <div class="lp-metrics">
-              <div class="lp-stat lp-reveal">
-                <div class="lp-stat-num" data-count-to="5" data-suffix="">5</div>
-                <div class="lp-stat-label">Pipeline Stages</div>
-                <div class="lp-stat-sub">IF · ID · EX · MEM · WB with forwarding &amp; interlock</div>
-              </div>
-              <div class="lp-stat lp-reveal" style="--rd:70ms">
-                <div class="lp-stat-num" data-count-to="10" data-suffix="">10</div>
-                <div class="lp-stat-label">Guided Lessons</div>
-                <div class="lp-stat-sub">Offline Verilator checkpoints &amp; 512-cycle history</div>
-              </div>
-              <div class="lp-stat lp-reveal" style="--rd:140ms">
-                <div class="lp-stat-num" data-count-to="1.61" data-decimals="2" data-suffix="×">1.61×</div>
-                <div class="lp-stat-label">Projected Speedup</div>
-                <div class="lp-stat-sub">30.75 µs vs 49.48 µs on Lattice ECP5-25K timing</div>
-              </div>
-              <div class="lp-stat lp-reveal" style="--rd:210ms">
-                <div class="lp-stat-num" data-count-to="256" data-suffix="">256</div>
-                <div class="lp-stat-label">Stalls Removed</div>
-                <div class="lp-stat-sub">2,053 → 1,797 clocks via one instruction swap</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Bento Architecture Showcase -->
-        <section class="lp-section" aria-label="What is inside riscVisualizer">
-          <div class="lp-container">
-            <div class="lp-sec-head lp-reveal">
-              <span class="lp-mono-kicker">FROM CIRCUIT TO OPERATING SYSTEM</span>
-              <h2>Four synchronized views of one RV32I machine</h2>
-              <p>Move seamlessly between live desktop traces, interactive Logisim wiring, synthesizable Verilog RTL, and a complete memory-mapped SoC running MiniOS.</p>
+        <!-- 3. FOUR SYNCHRONIZED LAYERS (MINIMALIST CARDS) -->
+        <section class="cx-sec cx-sec-alt" aria-label="Four hardware layers">
+          <div class="cx-container">
+            <div class="cx-head cx-reveal">
+              <span class="cx-kicker">ARCHITECTURE</span>
+              <h2>From gates to OS.</h2>
+              <p>Four views of one RV32I processor, verified end to end.</p>
             </div>
 
-            <div class="lp-bento">
-              <article class="lp-card lp-card-wide lp-reveal">
-                <div class="lp-card-copy">
-                  <span class="lp-pill">01 · DESKTOP SIMULATOR</span>
-                  <h3>Step forward, rewind 512 cycles, load custom HEX</h3>
-                  <p>Run 10 offline guided lessons powered by Verilator or switch to Manual mode to load your own 32-bit RV32I machine words and break on any fetch.</p>
-                  <div class="lp-card-links">
-                    <a href="#guide">Quick start ›</a>
-                    <a href="#controls">Controls &amp; history ›</a>
-                  </div>
+            <div class="cx-layers">
+              <a class="cx-layer cx-reveal cx-spotlight" href="#guide">
+                <div class="cx-layer-img"><img src="screenshots/visualizer/welcome.png" alt="Desktop simulator" width="1440" height="930" loading="lazy" decoding="async"></div>
+                <div class="cx-layer-body">
+                  <span class="cx-layer-num">01</span>
+                  <h3>Simulator</h3>
+                  <p>10 guided lessons · 512-cycle history</p>
                 </div>
-                <a class="lp-card-media" href="#guide">
-                  <img src="screenshots/visualizer/welcome.png" alt="riscVisualizer welcome screen" width="1440" height="930" loading="lazy" decoding="async">
-                </a>
-              </article>
-
-              <article class="lp-card lp-reveal" style="--rd:80ms">
-                <div class="lp-card-copy">
-                  <span class="lp-pill">02 · LOGISIM CIRCUITS</span>
-                  <h3>Trace every wire &amp; pipeline bank</h3>
-                  <p>Open both the single-cycle Z7 CPU and the 5-stage AG pipelined processor in Logisim-evolution 5.0.0 with reference programs.</p>
-                  <div class="lp-card-links">
-                    <a href="#single">Single-cycle ›</a>
-                    <a href="#pipeline">Pipelined ›</a>
-                  </div>
-                </div>
-                <a class="lp-card-media lp-media-circuit" href="#pipeline">
-                  <img src="screenshots/AGmain.png" alt="AG five-stage pipelined CPU circuit in Logisim" width="8352" height="4302" loading="lazy" decoding="async">
-                </a>
-              </article>
-
-              <article class="lp-card lp-reveal" style="--rd:120ms">
-                <div class="lp-card-copy">
-                  <span class="lp-pill">03 · VERILOG RTL</span>
-                  <h3>Forwarding &amp; load-use interlock logic</h3>
-                  <p>Inspect standalone Verilog modules for writeback selection, MEM/WB operand bypass priority, and single-cycle load-use bubble insertion.</p>
-                  <div class="lp-card-links">
-                    <a href="#rtl">Single-cycle RTL ›</a>
-                    <a href="#forward">Forwarding ›</a>
-                    <a href="#hazard">Hazard unit ›</a>
-                  </div>
-                </div>
-                <a class="lp-card-media" href="#forward">
-                  <img src="screenshots/verilog/forwarding_unit.v.png" alt="Verilog forwarding unit RTL source" width="1056" height="525" loading="lazy" decoding="async">
-                </a>
-              </article>
-
-              <article class="lp-card lp-card-wide lp-reveal" style="--rd:160ms">
-                <div class="lp-card-copy">
-                  <span class="lp-pill">04 · C7 SoC &amp; MINIOS</span>
-                  <h3>Memory-mapped UART, GPIO, Timer IRQ &amp; preemptive tasks</h3>
-                  <p>Explore 128 KiB executable RAM, interactive switch/LED registers, 64-bit CLINT timer traps (<code>mepc</code>, <code>mcause</code>), and a multi-tasking MiniOS shell.</p>
-                  <div class="lp-card-links">
-                    <a href="#soc">Memory map ›</a>
-                    <a href="#io">GPIO &amp; UART ›</a>
-                    <a href="#timer">Timer IRQ ›</a>
-                    <a href="#kernel">MiniOS ›</a>
-                  </div>
-                </div>
-                <a class="lp-card-media" href="#kernel">
-                  <img src="screenshots/visualizer/tasks.png" alt="MiniOS scheduler and console inside riscVisualizer" width="1440" height="930" loading="lazy" decoding="async">
-                </a>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        <!-- Animated Benchmarks & Instruction Scheduling Section -->
-        <section class="lp-section lp-bench-sec" aria-label="Matched RTL benchmark results">
-          <div class="lp-container">
-            <div class="lp-bench-grid lp-reveal">
-              <div class="lp-bench-copy">
-                <span class="lp-mono-kicker">MATCHED RTL BENCHMARKS</span>
-                <h2>One instruction swap eliminates 256 stalls</h2>
-                <p>Both standalone Verilog cores execute identical machine words across five matched workloads. Moving an independent decrement between <code>lw</code> and <code>add</code> cuts pipeline clocks from <strong>2,053</strong> to <strong>1,797</strong> while retiring the same 1,283 instructions.</p>
-
-                <div class="lp-diff-card">
-                  <div class="lp-diff-col">
-                    <span class="lp-diff-tag is-warn">Immediate use · 2,053 clocks</span>
-                    <pre>lw   x3, 0(x0)
-<mark class="is-warn">add  x2, x2, x3   # +1 stall / iter</mark>
-addi x1, x1, -1</pre>
-                  </div>
-                  <div class="lp-diff-col">
-                    <span class="lp-diff-tag is-good">Scheduled · 1,797 clocks</span>
-                    <pre>lw   x3, 0(x0)
-<mark class="is-good">addi x1, x1, -1   # fills load slot</mark>
-add  x2, x2, x3</pre>
-                  </div>
-                </div>
-
-                <div class="lp-bench-pills">
-                  <span class="lp-delta-pill">−12.47% elapsed clocks</span>
-                  <span class="lp-delta-pill">+14.25% loop throughput</span>
-                  <span class="lp-delta-pill">0 stalls remaining</span>
-                </div>
-
-                <a class="lp-btn lp-btn-secondary" href="#results">
-                  <span>Explore Full Benchmark Study</span>${ICONS.arrowRight}
-                </a>
-              </div>
-
-              <div class="lp-bench-chart" id="lpBenchChart">
-                <div class="lp-chart-head">
-                  <strong>Pipeline clocks per workload</strong>
-                  <span>Lower is faster · Shared 0 baseline</span>
-                </div>
-                <div class="lp-bar-list">
-                  <div class="lp-bar-item">
-                    <div class="lp-bar-meta"><span>Independent ADDI</span><b>65 clocks</b></div>
-                    <div class="lp-bar-track"><i style="--w:3.2%"></i></div>
-                  </div>
-                  <div class="lp-bar-item">
-                    <div class="lp-bar-meta"><span>Dependent ADDI (forwarded)</span><b>65 clocks</b></div>
-                    <div class="lp-bar-track"><i style="--w:3.2%;--bd:70ms"></i></div>
-                  </div>
-                  <div class="lp-bar-item">
-                    <div class="lp-bar-meta"><span>Countdown (255 branches)</span><b>1,028 clocks</b></div>
-                    <div class="lp-bar-track"><i style="--w:50.1%;--bd:140ms"></i></div>
-                  </div>
-                  <div class="lp-bar-item">
-                    <div class="lp-bar-meta"><span>Immediate sum (256 stalls)</span><b>2,053 clocks</b></div>
-                    <div class="lp-bar-track"><i class="is-muted" style="--w:100%;--bd:210ms"></i></div>
-                  </div>
-                  <div class="lp-bar-item is-highlight">
-                    <div class="lp-bar-meta"><span>Scheduled sum (0 stalls)</span><b>1,797 clocks</b></div>
-                    <div class="lp-bar-track"><i class="is-lime" style="--w:87.5%;--bd:280ms"></i></div>
-                  </div>
-                </div>
-                <div class="lp-chart-foot">
-                  <span>Reproducible via <code>python benchmarks/comparison/run.py</code></span>
-                  <a href="#clocks">ECP5-25K timing ›</a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Learning Paths / Manual Chapter Map -->
-        <section class="lp-section" aria-label="Manual reading paths">
-          <div class="lp-container">
-            <div class="lp-sec-head lp-reveal">
-              <span class="lp-mono-kicker">21-CHAPTER TECHNICAL MANUAL</span>
-              <h2>Start where you want to learn</h2>
-              <p>Read straight through from first launch to FPGA timing, or jump directly to the hardware layer you are studying.</p>
-            </div>
-            <div class="lp-paths">
-              <a class="lp-path-card lp-reveal" href="#guide">
-                <span class="lp-path-num">01</span>
-                <h3>Install &amp; First Program</h3>
-                <p>Launch the Windows x64 visualizer, step through the 5-instruction warmup, and load a custom HEX image.</p>
-                <span class="lp-path-meta">Chapters 1.1 – 1.3 ${ICONS.arrowRight}</span>
               </a>
-              <a class="lp-path-card lp-reveal" style="--rd:70ms" href="#architecture">
-                <span class="lp-path-num">02</span>
-                <h3>Pipeline, Circuits &amp; RTL</h3>
-                <p>Connect the 5 pipeline stages to Logisim wiring, operand forwarding paths, and hazard interlock equations.</p>
-                <span class="lp-path-meta">Chapters 2.1 – 4.2 ${ICONS.arrowRight}</span>
+              <a class="cx-layer cx-reveal cx-spotlight" style="--rd:70ms" href="#pipeline">
+                <div class="cx-layer-img is-light-bg"><img src="screenshots/AGmain.png" alt="Logisim circuits" width="8352" height="4302" loading="lazy" decoding="async"></div>
+                <div class="cx-layer-body">
+                  <span class="cx-layer-num">02</span>
+                  <h3>Logisim</h3>
+                  <p>Z7 single-cycle &amp; AG 5-stage circuits</p>
+                </div>
               </a>
-              <a class="lp-path-card lp-reveal" style="--rd:140ms" href="#soc">
-                <span class="lp-path-num">03</span>
-                <h3>SoC Devices &amp; MiniOS</h3>
-                <p>Decode the memory map, mirror GPIO switches to LEDs, handle CLINT timer traps, and inspect MiniOS tasks.</p>
-                <span class="lp-path-meta">Chapters 5.1 – 5.4 ${ICONS.arrowRight}</span>
+              <a class="cx-layer cx-reveal cx-spotlight" style="--rd:140ms" href="#forward">
+                <div class="cx-layer-img"><img src="screenshots/verilog/forwarding_unit.v.png" alt="Verilog RTL" width="1056" height="525" loading="lazy" decoding="async"></div>
+                <div class="cx-layer-body">
+                  <span class="cx-layer-num">03</span>
+                  <h3>Verilog RTL</h3>
+                  <p>Forwarding &amp; load-use interlock</p>
+                </div>
               </a>
-              <a class="lp-path-card lp-reveal" style="--rd:210ms" href="#methods">
-                <span class="lp-path-num">04</span>
-                <h3>Benchmarks &amp; Timing</h3>
-                <p>Run the Icarus Verilog comparison harness, analyze CPI/IPC, and evaluate ECP5-25K projected execution time.</p>
-                <span class="lp-path-meta">Chapters 6.1 – 6.4 ${ICONS.arrowRight}</span>
+              <a class="cx-layer cx-reveal cx-spotlight" style="--rd:210ms" href="#kernel">
+                <div class="cx-layer-img"><img src="screenshots/visualizer/tasks.png" alt="MiniOS SoC" width="1440" height="930" loading="lazy" decoding="async"></div>
+                <div class="cx-layer-body">
+                  <span class="cx-layer-num">04</span>
+                  <h3>MiniOS SoC</h3>
+                  <p>128 KiB RAM · UART · GPIO · CLINT</p>
+                </div>
               </a>
             </div>
           </div>
         </section>
 
-        <!-- C7 Team Interactive Spotlight -->
-        <section class="lp-section lp-team-sec" aria-label="C7 Team contributors">
-          <div class="lp-container lp-reveal">
-            <div class="lp-sec-head">
-              <span class="lp-mono-kicker">BUILT BY STUDENTS &amp; ENGINEERS</span>
-              <h2>Meet the C7 Team</h2>
-              <p>Select any team member to inspect their hardware, kernel, visualizer, and benchmark contributions.</p>
+        <!-- 3.5 AUDIENCE WORKFLOWS (STUDENTS · DOCTORS & INSTRUCTORS · ENGINEERS) -->
+        <section class="cx-sec" aria-label="Built for students, doctors, and engineers">
+          <div class="cx-container">
+            <div class="cx-aud-head cx-reveal">
+              <div class="cx-head" style="margin-bottom:0">
+                <span class="cx-kicker">BUILT FOR EVERY ROLE</span>
+                <h2>Choose your track.</h2>
+                <p id="audSubtitle">${AUDIENCE_TRACKS.students.subtitle}</p>
+              </div>
+              <div class="cx-seg cx-aud-tabs" role="tablist" aria-label="Choose audience role">
+                <button type="button" class="cx-seg-btn is-active" role="tab" aria-selected="true" data-aud="students">Students</button>
+                <button type="button" class="cx-seg-btn" role="tab" aria-selected="false" data-aud="doctors">Doctors &amp; Instructors</button>
+                <button type="button" class="cx-seg-btn" role="tab" aria-selected="false" data-aud="engineers">Engineers</button>
+              </div>
+            </div>
+            <div class="cx-aud-grid cx-reveal" id="audGrid" role="tabpanel" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <!-- 4. KINETIC BENCHMARK MORPH -->
+        <section class="cx-sec cx-sec-alt" aria-label="Benchmark performance">
+          <div class="cx-container">
+            <div class="cx-head cx-reveal">
+              <span class="cx-kicker">BENCHMARKS</span>
+              <h2>Schedule out the stalls.</h2>
+              <p>One swapped instruction removes 256 load-use stalls.</p>
+            </div>
+
+            <div class="cx-stats cx-reveal">
+              <div class="cx-stat"><strong data-count-to="1.61" data-decimals="2" data-suffix="×">1.61×</strong><span>Projected speedup</span></div>
+              <div class="cx-stat"><strong data-count-to="256" data-suffix="">256</strong><span>Stalls eliminated</span></div>
+              <div class="cx-stat"><strong data-count-to="12.5" data-decimals="1" data-suffix="%">12.5%</strong><span>Fewer clocks</span></div>
+            </div>
+
+            <div class="cx-morph cx-reveal cx-spotlight" id="benchMorph">
+              <div class="cx-morph-top">
+                <div class="cx-seg" role="tablist" aria-label="Scheduling mode">
+                  <button type="button" class="cx-seg-btn" data-bench="immediate" role="tab" aria-selected="false">Immediate use</button>
+                  <button type="button" class="cx-seg-btn is-active" data-bench="scheduled" role="tab" aria-selected="true">Scheduled</button>
+                </div>
+                <a class="cx-morph-link" href="#results">Full benchmark study ${ICONS.arrowRight}</a>
+              </div>
+
+              <div class="cx-morph-grid">
+                <pre class="cx-morph-code" id="morphCode">${BENCH_MODES.scheduled.code}</pre>
+                <div class="cx-morph-meter">
+                  <div class="cx-morph-nums">
+                    <strong id="morphClocks">${BENCH_MODES.scheduled.clocks.toLocaleString()}</strong>
+                    <span>clocks</span>
+                    <em id="morphStalls" class="is-lime">${BENCH_MODES.scheduled.stalls}</em>
+                  </div>
+                  <div class="cx-morph-track">
+                    <div class="cx-morph-fill is-lime" id="morphFill" style="width:87.53%"></div>
+                  </div>
+                  <div class="cx-morph-delta" id="morphDelta">${BENCH_MODES.scheduled.delta}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. C7 TEAM -->
+        <section class="cx-sec" aria-label="C7 Team">
+          <div class="cx-container cx-reveal">
+            <div class="cx-head">
+              <span class="cx-kicker">CREDITS</span>
+              <h2>Engineered by the C7 Team.</h2>
+              <p>Select any contributor to inspect subsystems, roles, and GitHub profiles.</p>
             </div>
             <div id="landingTeamHost"></div>
           </div>
         </section>
 
-        <!-- Closing CTA & Footer -->
-        <section class="lp-section lp-cta-sec" aria-label="Get started">
-          <div class="lp-container">
-            <div class="lp-cta-box lp-reveal">
-              <div class="lp-cta-copy">
-                <span class="lp-mono-kicker">OPEN SOURCE · MIT LICENSE</span>
-                <h2>Ready to trace your first RV32I instruction?</h2>
-                <p>Download the offline Windows x64 simulator or dive straight into the 21-chapter web and PDF technical manual.</p>
-              </div>
-              <div class="lp-cta-btns">
-                <a class="lp-btn lp-btn-primary" href="${EXE_URL}">${ICONS.download}<span>Download Windows · x64</span></a>
-                <a class="lp-btn lp-btn-secondary" href="#start">${ICONS.book}<span>Open Full Manual</span></a>
-                <a class="lp-btn lp-btn-ghost" href="${PDF_URL}">${ICONS.pdf}<span>PDF (24 pp.)</span></a>
-              </div>
+        <!-- 6. QUIET ICONIC CLOSING CTA -->
+        <section class="cx-sec cx-sec-alt cx-close-sec" aria-label="Get started">
+          <div class="cx-container cx-close-inner cx-reveal">
+            <h2>Start tracing today.</h2>
+            <p>Offline Windows simulator + 21-chapter web and PDF manual.</p>
+            <div class="cx-cta-row">
+              <a class="cx-btn cx-btn-primary" href="${EXE_URL}">${ICONS.download}<span>Download for Windows</span></a>
+              <a class="cx-btn cx-btn-secondary" href="#start"><span>Open manual</span>${ICONS.arrowRight}</a>
             </div>
           </div>
         </section>
 
-        <footer class="lp-footer">
-          <div class="lp-container lp-footer-grid">
-            <div class="lp-footer-brand">
+        <footer class="cx-footer">
+          <div class="cx-container cx-footer-row">
+            <div class="cx-footer-left">
               <a class="logo" href="#home"><img src="assets/c7.svg" alt=""><span>riscVisualizer</span></a>
-              <p>RV32I single-cycle &amp; pipelined processor simulator, Logisim circuits, Verilog RTL, and 24-page laboratory manual by the C7 Team.</p>
+              ${avatarStackHtml()}
             </div>
-            <div class="lp-footer-col">
-              <h4>Manual</h4>
-              <a href="#start">1.1 Introduction</a>
-              <a href="#architecture">2.1 Pipeline stages</a>
-              <a href="#soc">5.1 System architecture</a>
-              <a href="#results">6.2 Measured performance</a>
-              <a href="#support">A. Troubleshooting</a>
-            </div>
-            <div class="lp-footer-col">
-              <h4>Resources</h4>
-              <a href="${EXE_URL}">Windows x64 Release (v1.0.1)</a>
-              <a href="${PDF_URL}">PDF Technical Manual (24 pp.)</a>
-              <a href="${PROJECT}">GitHub Repository</a>
-              <a href="${C7_ORIG_URL}">Original C7 Project</a>
-              <a href="#people">Team &amp; Credits</a>
-            </div>
-          </div>
-          <div class="lp-container lp-footer-bottom">
-            <span>Made by the <a href="#people">C7 Team</a> · Special thanks to <a href="https://github.com/abdulrahman-111" target="_blank" rel="noopener">AG</a> &amp; <a href="https://github.com/Ziad-7" target="_blank" rel="noopener">Z7</a></span>
-            <span>MIT License · v1.0.1</span>
+            <nav class="cx-footer-links" aria-label="Footer">
+              <a href="#start">Manual</a>
+              <a href="${PDF_URL}">PDF (24 pp.)</a>
+              <a href="${PROJECT}">GitHub</a>
+              <a href="${C7_ORIG_URL}">Original C7</a>
+              <a href="#people">Team</a>
+            </nav>
           </div>
         </footer>
       </div>`;
   }
 
-  let viewMode = 'landing'; // 'landing' | 'manual'
+  let viewMode = 'landing';
   let activeIx = 0;
   let activeId = 'start';
   let openGroups = new Set([0]);
@@ -705,8 +671,7 @@ add  x2, x2, x3</pre>
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || '');
   const kbdHint = isMac ? '⌘K' : 'Ctrl K';
 
-  // Mount unified shell: single glass header + Landing Page + Manual Reader
-  document.body.classList.add('js-unified', 'reading');
+  // Mount unified Codex-minimalist shell immediately
   const ui = document.createElement('div');
   ui.id = 'course';
   ui.className = document.documentElement.classList.contains('light') ? 'mode-landing' : 'night mode-landing';
@@ -715,15 +680,18 @@ add  x2, x2, x3</pre>
       <div class="hdr-left">
         <button id="drawer" type="button" class="hdr-icon-btn" aria-label="Toggle navigation menu" aria-expanded="false">${ICONS.menu}</button>
         <a class="logo" href="#home" aria-label="riscVisualizer home">
-          <img src="assets/c7.svg" alt="" width="30" height="24">
+          <img src="assets/c7.svg" alt="" width="28" height="22">
           <span>riscVisualizer</span>
-          <span class="ver-pill">v1.0.1</span>
         </a>
       </div>
 
-      <nav class="pill-nav" aria-label="Primary navigation">
-        <a id="navHome" href="#home" aria-current="page">Home</a>
-        <a id="navManual" href="#start">Manual</a>
+      <nav class="codex-nav" id="codexNav" aria-label="Primary navigation">
+        <span class="nav-glide" id="navGlide" aria-hidden="true"></span>
+        <a id="navHome" href="#home" aria-current="page">Overview</a>
+        <div class="nav-pop-wrap" id="navManualWrap">
+          <a id="navManual" href="#start">Manual ${ICONS.chevron}</a>
+          <div class="nav-popover" id="navPopover" role="menu" aria-label="Manual sections">${buildPopoverHtml()}</div>
+        </div>
         <a id="navBench" href="#results">Benchmarks</a>
         <a id="navTeam" href="#people">Team</a>
       </nav>
@@ -731,27 +699,30 @@ add  x2, x2, x3</pre>
       <div class="hdr-right">
         <button type="button" id="openPalette" class="hdr-search" aria-label="Search manual chapters">
           ${ICONS.search}
-          <span class="hdr-search-text">Search…</span>
+          <span class="hdr-search-text">Search</span>
           <kbd>${kbdHint}</kbd>
         </button>
         <button id="theme" type="button" class="hdr-icon-btn" data-icon-btn="theme" aria-label="Switch theme" title="Switch theme"></button>
-        <a class="hdr-gh" href="${PROJECT}" aria-label="Star riscVisualizer on GitHub" title="Star on GitHub">
-          ${ICONS.github}<span class="hdr-gh-label">Star</span>
+        <a class="hdr-icon-btn hdr-gh" href="${PROJECT}" aria-label="Star riscVisualizer on GitHub" title="GitHub">
+          ${ICONS.github}
         </a>
         <a class="hdr-dl" href="${EXE_URL}" aria-label="Download riscVisualizer for Windows x64">
           ${ICONS.download}<span class="dl-full">Download</span><span class="dl-short">Win</span>
         </a>
       </div>
+      <div class="hdr-scroll-line" aria-hidden="true"><div class="hdr-scroll-fill" id="landingScrollFill"></div></div>
     </header>
 
+    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
     <nav class="mobile-nav-sheet" id="mobileNavSheet" aria-label="Mobile navigation" hidden>
-      <a href="#home">Home overview</a>
-      <a href="#start">Full Manual (21 chapters)</a>
-      <a href="#guide">Quick start</a>
+      <a href="#home">Overview</a>
+      <a href="#start">Full Manual (21 ch.)</a>
+      <a href="#architecture">Pipeline stages</a>
       <a href="#results">Benchmarks</a>
       <a href="#people">C7 Team</a>
-      <a href="${PDF_URL}">PDF Manual (24 pp.)</a>
-      <a href="${PROJECT}">☆ Star on GitHub</a>
+      <a href="${PDF_URL}">PDF (24 pp.)</a>
+      <a href="${PROJECT}">GitHub ↗</a>
     </nav>
 
     <div class="landing-host" id="landingHost" tabindex="-1">${buildLandingHtml()}</div>
@@ -759,15 +730,21 @@ add  x2, x2, x3</pre>
     <div class="work" id="manualWork">
       <aside class="outline" aria-label="Manual chapters">
         <div class="outline-top">
-          <div class="count">Manual <span>21 chapters</span></div>
+          <div class="count">Manual <span id="sideCount">1 / 21</span></div>
           <a class="back-home-link" href="#home">← Overview</a>
         </div>
+        <div class="side-prog" aria-hidden="true"><i id="sideProgFill"></i></div>
+        <div class="side-studied-row" id="sideStudiedRow" hidden>
+          <span id="sideStudiedText">0 / 21 studied</span>
+          <button type="button" id="resetStudiedBtn">Reset</button>
+        </div>
         <div class="side-filter">
-          <input id="courseSearch" type="search" placeholder="Filter chapters…" aria-label="Filter chapter list">
+          <span class="side-filter-ico" aria-hidden="true">${ICONS.search}</span>
+          <input id="courseSearch" type="search" placeholder="Filter 21 chapters…" aria-label="Filter chapter list">
           <button id="courseClear" type="button" class="clear-btn" aria-label="Clear sidebar filter" hidden>×</button>
         </div>
         <div class="mobileLinks">
-          <a href="#home">Home</a>
+          <a href="#home">Overview</a>
           <a href="#guide">Quick start</a>
           <a href="#results">Benchmarks</a>
           <a href="${PDF_URL}">PDF</a>
@@ -775,7 +752,8 @@ add  x2, x2, x3</pre>
         </div>
         <div id="tree" tabindex="-1"></div>
         <div class="progress-box">
-          <div class="credit-foot" style="border:0;padding:0">Made by <a href="#people">C7 Team</a> · Thanks to <a href="https://github.com/abdulrahman-111" target="_blank" rel="noopener">AG</a> &amp; <a href="https://github.com/Ziad-7" target="_blank" rel="noopener">Z7</a></div>
+          <div class="side-keys" aria-hidden="true"><span><kbd>[</kbd> <kbd>]</kbd> Chapters</span><span><kbd>${kbdHint}</kbd> Search</span></div>
+          ${avatarStackHtml('C7 Team')}
         </div>
       </aside>
       <div class="workspace-host">
@@ -785,51 +763,190 @@ add  x2, x2, x3</pre>
             <div class="manual-subbar" aria-label="Manual reading controls">
               <div class="manual-crumb" id="manualCrumb">
                 <span class="crumb-grp">01. Getting started</span>
-                <span class="crumb-sep" aria-hidden="true">›</span>
+                <span class="crumb-sep" aria-hidden="true">/</span>
                 <span class="crumb-cur">1.1 Introduction</span>
               </div>
               <div class="subbar-actions">
+                <div class="sub-stepper" role="group" aria-label="Step chapters">
+                  <button type="button" id="prevChBtn" class="sub-step-btn" aria-label="Previous chapter" title="Previous chapter ([)">${ICONS.chevLeft}</button>
+                  <button type="button" id="nextChBtn" class="sub-step-btn" aria-label="Next chapter" title="Next chapter (])">${ICONS.chevRight}</button>
+                </div>
+                <div class="sub-stepper sub-font-grp" role="group" aria-label="Text size">
+                  <button type="button" id="fontDownBtn" class="sub-step-btn sub-font-btn" aria-label="Decrease text size" title="Decrease text size">A−</button>
+                  <button type="button" id="fontUpBtn" class="sub-step-btn sub-font-btn" aria-label="Increase text size" title="Increase text size">A+</button>
+                </div>
                 <button type="button" id="manualFocusBtn" class="sub-btn" aria-pressed="false" title="Show only the active chapter or scroll all 21 chapters">
-                  ${ICONS.focus}<span>Single chapter</span>
+                  ${ICONS.focus}<span>Single</span>
                 </button>
-                <button type="button" id="focusBtn" class="sub-btn focus-btn" aria-pressed="false" title="Collapse left chapter sidebar">
-                  ${ICONS.sidebar}<span>Hide sidebar</span>
+                <button type="button" id="focusBtn" class="sub-btn sub-btn-icon focus-btn" aria-pressed="false" aria-label="Hide sidebar" title="Hide chapter sidebar">
+                  ${ICONS.sidebar}
                 </button>
-                <a class="sub-btn sub-pdf" href="${PDF_URL}">${ICONS.pdf}<span>PDF</span></a>
+                <a class="sub-btn sub-pdf" href="${PDF_URL}" title="Open 24-page PDF manual">${ICONS.pdf}<span>PDF</span></a>
               </div>
             </div>
+            <details class="mobile-toc" id="mobileToc"></details>
           </div>
           <aside class="manual-toc" id="manualToc" aria-label="On this page"></aside>
           <button type="button" class="back-to-top" id="backToTop" hidden>↑ Top</button>
         </div>
       </div>
     </div>`;
+
   document.body.prepend(ui);
+  document.body.classList.add('js-unified', 'reading');
 
   const manualPane = ui.querySelector('#manualPane');
   const landingHost = ui.querySelector('#landingHost');
   const mobileNavSheet = ui.querySelector('#mobileNavSheet');
+  const drawerBackdrop = ui.querySelector('#drawerBackdrop');
   if (mainEl && manualPane) manualPane.appendChild(mainEl);
 
-  // Hydrate clickable Team cards in BOTH Landing Page and Appendix B
   renderTeamCards(document.getElementById('landingTeamHost'));
   renderTeamCards(document.getElementById('manualTeamHost'));
+  C7.applyFontScale();
+
+  // Warm-preload remaining showcase screenshots after idle for zero-flicker tab transitions
+  if (typeof requestIdleCallback === 'function') {
+    requestIdleCallback(() => SHOWCASE_VIEWS.slice(1).forEach(v => { const im = new Image(); im.src = v.src; }));
+  } else {
+    setTimeout(() => SHOWCASE_VIEWS.slice(1).forEach(v => { const im = new Image(); im.src = v.src; }), 1200);
+  }
 
   const el = sel => ui.querySelector(sel);
   const search = el('#courseSearch');
   const clearSearchBtn = el('#courseClear');
   const treeEl = el('#tree');
+  const codexNav = el('#codexNav');
+  const navGlide = el('#navGlide');
+  const navManualWrap = el('#navManualWrap');
+  const landingScrollFill = el('#landingScrollFill');
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Re-apply theme now that #theme SVG icon button exists
   C7.applyTheme(C7.store.get('c7theme', 'night') === 'light' ? 'light' : 'night');
 
-  // --- Hero Live Pipeline Telemetry Animation ---
+  // --- Gliding Active Nav Indicator ---
+  function moveNavGlide(instant = false) {
+    if (!codexNav || !navGlide) return;
+    const active = codexNav.querySelector('a[aria-current="page"]');
+    if (!active || getComputedStyle(codexNav).display === 'none') {
+      navGlide.style.opacity = '0';
+      return;
+    }
+    const navRect = codexNav.getBoundingClientRect();
+    const actRect = active.getBoundingClientRect();
+    if (!actRect.width) return;
+    if (instant) navGlide.style.transition = 'none';
+    navGlide.style.width = `${actRect.width}px`;
+    navGlide.style.transform = `translateX(${actRect.left - navRect.left}px)`;
+    navGlide.style.opacity = '1';
+    if (instant) requestAnimationFrame(() => { navGlide.style.transition = ''; });
+  }
+  addEventListener('resize', () => moveNavGlide(true));
+
+  // Manual quick-jump hover popover (desktop)
+  let popCloseTimer = null;
+  if (navManualWrap) {
+    navManualWrap.addEventListener('mouseenter', () => {
+      clearTimeout(popCloseTimer);
+      navManualWrap.classList.add('is-open');
+    });
+    navManualWrap.addEventListener('mouseleave', () => {
+      popCloseTimer = setTimeout(() => navManualWrap.classList.remove('is-open'), 140);
+    });
+    navManualWrap.addEventListener('focusin', () => navManualWrap.classList.add('is-open'));
+    navManualWrap.addEventListener('focusout', e => {
+      if (!navManualWrap.contains(e.relatedTarget)) navManualWrap.classList.remove('is-open');
+    });
+  }
+
+  // --- Mouse-Tracking Radial Spotlight Glow on Cards, Hero Stage & Chapter Pager ---
+  if (!reduceMotion) {
+    ui.addEventListener('pointermove', e => {
+      const card = e.target.closest('.cx-spotlight');
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
+      card.style.setProperty('--my', `${(e.clientY - r.top).toFixed(1)}px`);
+    }, { passive: true });
+  }
+
+  // --- Landing Header Scroll Progress Hairline ---
+  landingHost.addEventListener('scroll', () => {
+    if (!landingScrollFill) return;
+    const max = Math.max(1, landingHost.scrollHeight - landingHost.clientHeight);
+    const ratio = Math.min(1, Math.max(0, landingHost.scrollTop / max));
+    landingScrollFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
+  }, { passive: true });
+
+  // --- Auto-Advancing Cinematic Showcase with Progress Bars ---
+  let showcaseIdx = 0;
+  let showcaseTimer = null;
+  let showcasePaused = false;
+
+  function selectShowcase(idxOrId, resetTimer = true) {
+    const idx = typeof idxOrId === 'number'
+      ? (idxOrId + SHOWCASE_VIEWS.length) % SHOWCASE_VIEWS.length
+      : Math.max(0, SHOWCASE_VIEWS.findIndex(v => v.id === idxOrId));
+    showcaseIdx = idx;
+    const view = SHOWCASE_VIEWS[idx];
+    const img = el('#heroWinImg');
+    if (img && img.getAttribute('src') !== view.src) {
+      img.classList.add('is-swapping');
+      setTimeout(() => {
+        img.src = view.src;
+        img.alt = view.alt;
+        img.classList.remove('is-swapping');
+      }, 130);
+    }
+    const lbl = el('#heroStageLabel');
+    const lnk = el('#heroStageLink');
+    if (lbl) lbl.textContent = `riscVisualizer · ${view.label}`;
+    if (lnk) lnk.href = view.href;
+
+    ui.querySelectorAll('.cx-tab').forEach((tab, i) => {
+      const active = i === idx;
+      tab.classList.remove('is-active');
+      tab.setAttribute('aria-selected', String(active));
+      if (active) {
+        void tab.offsetWidth;
+        tab.classList.add('is-active');
+      }
+    });
+
+    if (resetTimer) restartShowcaseTimer();
+  }
+
+  function restartShowcaseTimer() {
+    clearInterval(showcaseTimer);
+    if (reduceMotion || showcasePaused) return;
+    showcaseTimer = setInterval(() => {
+      if (viewMode === 'landing' && !document.hidden) {
+        selectShowcase(showcaseIdx + 1, false);
+      }
+    }, 4600);
+  }
+
+  const heroStage = el('#heroStage');
+  if (heroStage) {
+    heroStage.addEventListener('mouseenter', () => {
+      showcasePaused = true;
+      heroStage.classList.add('is-paused');
+      clearInterval(showcaseTimer);
+    });
+    heroStage.addEventListener('mouseleave', () => {
+      showcasePaused = false;
+      heroStage.classList.remove('is-paused');
+      restartShowcaseTimer();
+    });
+  }
+  restartShowcaseTimer();
+
+  // --- Live 5-Stage Pipeline Telemetry ---
   const heroPipeStages = el('#heroPipeStages');
   const heroPipeStatus = el('#heroPipeStatus');
   const heroPipeExplain = el('#heroPipeExplain');
   const heroPipeSvg = el('#heroPipeSvg');
   const heroPipeToggle = el('#heroPipeToggle');
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let heroCycleIdx = 0;
   let heroAutoPlay = !reduceMotion;
   let heroTimer = null;
@@ -839,21 +956,19 @@ add  x2, x2, x3</pre>
     const frame = HERO_TRACE[idx] || HERO_TRACE[0];
     if (heroPipeStatus) {
       heroPipeStatus.textContent = frame.status;
-      heroPipeStatus.className = `lp-status-badge ${frame.statusClass}`;
+      heroPipeStatus.className = `cx-status ${frame.statusClass}`;
     }
     if (heroPipeStages) {
       heroPipeStages.innerHTML = frame.stages.map((st, sIdx) => `
-        <div class="lp-stage ${st.state}">
-          <span class="lp-st-code">${st.code}</span>
-          <strong class="lp-st-ins">${st.ins}</strong>
-          <span class="lp-st-sub">${st.sub}</span>
+        <div class="cx-stage-box ${st.state}">
+          <span class="cx-st-code">${st.code}</span>
+          <strong class="cx-st-ins">${st.ins}</strong>
+          <span class="cx-st-sub">${st.sub}</span>
         </div>
-        ${sIdx < 4 ? '<span class="lp-st-arrow" aria-hidden="true">→</span>' : ''}
+        ${sIdx < 4 ? '<span class="cx-st-wire" aria-hidden="true"><i></i></span>' : ''}
       `).join('');
     }
-    if (heroPipeSvg) {
-      heroPipeSvg.classList.toggle('is-firing', frame.fwd === 'wb-ex');
-    }
+    if (heroPipeSvg) heroPipeSvg.classList.toggle('is-firing', frame.fwd);
     if (heroPipeExplain) heroPipeExplain.textContent = frame.explain;
     ui.querySelectorAll('[data-hero-cycle]').forEach(btn => {
       btn.setAttribute('aria-pressed', String(+btn.dataset.heroCycle === frame.cycle));
@@ -883,41 +998,82 @@ add  x2, x2, x3</pre>
     heroPipeCard.addEventListener('mouseleave', () => { if (heroAutoPlay) startHeroTimer(); });
   }
 
-  // --- Interactive Desktop App Showcase Switcher ---
-  let activeView = SHOWCASE_VIEWS[0];
-  function selectShowcase(id) {
-    const view = SHOWCASE_VIEWS.find(v => v.id === id) || SHOWCASE_VIEWS[0];
-    activeView = view;
-    const img = el('#heroWinImg');
-    if (img) {
-      img.classList.add('is-swapping');
-      setTimeout(() => {
-        img.src = view.src;
-        img.alt = view.alt;
-        img.classList.remove('is-swapping');
-      }, 110);
+  // --- Interactive Audience Track Selector (Students / Doctors & Instructors / Engineers) ---
+  function renderAudience(key = 'students') {
+    const track = AUDIENCE_TRACKS[key] || AUDIENCE_TRACKS.students;
+    const sub = el('#audSubtitle');
+    const grid = el('#audGrid');
+    if (sub) sub.textContent = track.subtitle;
+    if (grid) {
+      grid.style.animation = 'none';
+      void grid.offsetWidth;
+      grid.style.animation = '';
+      grid.innerHTML = track.steps.map(([num, title, desc, href, cta]) => `
+        <a class="cx-aud-card cx-spotlight" href="${href}">
+          <span class="cx-aud-num">${num}</span>
+          <h3>${title}</h3>
+          <p>${desc}</p>
+          <span class="cx-aud-cta">${cta} ${ICONS.arrowRight}</span>
+        </a>`).join('');
     }
-    const titleEl = el('#heroWinTitle');
-    const badgeEl = el('#heroWinBadge');
-    const headEl = el('#heroWinHeadline');
-    const capEl = el('#heroWinCaption');
-    const linkEl = el('#heroWinLink');
-    if (titleEl) titleEl.textContent = `riscVisualizer · ${view.label}`;
-    if (badgeEl) badgeEl.textContent = view.badge;
-    if (headEl) headEl.textContent = view.title;
-    if (capEl) capEl.textContent = view.caption;
-    if (linkEl) {
-      linkEl.href = view.href;
-      linkEl.innerHTML = `${view.cta} ${ICONS.arrowRight}`;
+    ui.querySelectorAll('[data-aud]').forEach(btn => {
+      const act = btn.dataset.aud === key;
+      btn.classList.toggle('is-active', act);
+      btn.setAttribute('aria-selected', String(act));
+    });
+  }
+  renderAudience('students');
+
+  // --- Interactive Morphing Benchmark Switcher with Rolling Counter ---
+  let currentClocksVal = BENCH_MODES.scheduled.clocks;
+  let clocksRaf = 0;
+
+  function setBenchMode(key) {
+    const m = BENCH_MODES[key] || BENCH_MODES.scheduled;
+    const code = el('#morphCode');
+    const clocks = el('#morphClocks');
+    const stalls = el('#morphStalls');
+    const fill = el('#morphFill');
+    const delta = el('#morphDelta');
+    if (code) code.innerHTML = m.code;
+    if (clocks) {
+      cancelAnimationFrame(clocksRaf);
+      const from = currentClocksVal;
+      const to = m.clocks;
+      if (reduceMotion || from === to) {
+        currentClocksVal = to;
+        clocks.textContent = to.toLocaleString();
+      } else {
+        const t0 = performance.now();
+        const dur = 420;
+        const step = now => {
+          const p = Math.min(1, (now - t0) / dur);
+          const ease = 1 - Math.pow(1 - p, 3);
+          const v = Math.round(from + (to - from) * ease);
+          currentClocksVal = v;
+          clocks.textContent = v.toLocaleString();
+          if (p < 1) clocksRaf = requestAnimationFrame(step);
+        };
+        clocksRaf = requestAnimationFrame(step);
+      }
     }
-    ui.querySelectorAll('.lp-win-tab').forEach(tab => {
-      const active = tab.dataset.view === view.id;
-      tab.classList.toggle('is-active', active);
-      tab.setAttribute('aria-selected', String(active));
+    if (stalls) {
+      stalls.textContent = m.stalls;
+      stalls.className = m.lime ? 'is-lime' : 'is-warn';
+    }
+    if (fill) {
+      fill.style.width = `${m.pct}%`;
+      fill.classList.toggle('is-lime', m.lime);
+    }
+    if (delta) delta.textContent = m.delta;
+    ui.querySelectorAll('[data-bench]').forEach(b => {
+      const act = b.dataset.bench === key;
+      b.classList.toggle('is-active', act);
+      b.setAttribute('aria-selected', String(act));
     });
   }
 
-  // --- Landing Page Scroll Reveal, Count-Up Metrics & Benchmark Bars ---
+  // --- Scroll Reveal & Kinetic Counter Animations ---
   function animateCounter(node) {
     if (node.dataset.counted) return;
     node.dataset.counted = '1';
@@ -928,7 +1084,7 @@ add  x2, x2, x3</pre>
       node.textContent = target.toFixed(decimals) + suffix;
       return;
     }
-    const duration = 900;
+    const duration = 950;
     const startTime = performance.now();
     function tick(now) {
       const t = Math.min(1, (now - startTime) / duration);
@@ -941,26 +1097,22 @@ add  x2, x2, x3</pre>
     requestAnimationFrame(tick);
   }
 
-  const lpReveals = [...landingHost.querySelectorAll('.lp-reveal')];
+  const cxReveals = [...landingHost.querySelectorAll('.cx-reveal')];
   if (reduceMotion || typeof IntersectionObserver === 'undefined') {
-    lpReveals.forEach(node => node.classList.add('in-view'));
-    el('#lpBenchChart')?.classList.add('in-view');
+    cxReveals.forEach(n => n.classList.add('in-view'));
   } else {
-    const lpObserver = new IntersectionObserver(entries => {
+    const cxObs = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
         entry.target.classList.add('in-view');
         entry.target.querySelectorAll('[data-count-to]').forEach(animateCounter);
-        if (entry.target.querySelector('#lpBenchChart') || entry.target.id === 'lpBenchChart') {
-          el('#lpBenchChart')?.classList.add('in-view');
-        }
-        lpObserver.unobserve(entry.target);
+        cxObs.unobserve(entry.target);
       });
     }, { root: landingHost, threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
-    lpReveals.forEach(node => lpObserver.observe(node));
+    cxReveals.forEach(n => cxObs.observe(n));
   }
 
-  // --- Search & Outline Helpers ---
+  // --- Manual Outline & Navigation ---
   function findExcerpt(text, terms) {
     const low = text.toLowerCase();
     for (const t of terms) {
@@ -977,7 +1129,7 @@ add  x2, x2, x3</pre>
     return '';
   }
 
-  function syncTopNav() {
+  function syncTopNav(instant = false) {
     const isHome = viewMode === 'landing';
     const isBench = !isHome && ['methods', 'results', 'bench', 'clocks'].includes(activeId);
     const isTeam = !isHome && activeId === 'people';
@@ -986,15 +1138,37 @@ add  x2, x2, x3</pre>
     el('#navManual').setAttribute('aria-current', isManual ? 'page' : 'false');
     el('#navBench').setAttribute('aria-current', isBench ? 'page' : 'false');
     el('#navTeam').setAttribute('aria-current', isTeam ? 'page' : 'false');
+    requestAnimationFrame(() => moveNavGlide(instant));
   }
 
   function syncCrumb() {
     const crumb = el('#manualCrumb');
-    if (!crumb) return;
     const grpIdx = groups.findIndex(([, a, b]) => activeIx >= a && activeIx < b);
     const grpName = grpIdx >= 0 ? `0${grpIdx + 1}. ${groups[grpIdx][0]}` : 'Manual';
     const num = chapterNums[activeIx] ? `${chapterNums[activeIx]} ` : '';
-    crumb.innerHTML = `<span class="crumb-grp">${grpName}</span><span class="crumb-sep" aria-hidden="true">›</span><span class="crumb-cur">${num}${labels[activeIx] || ''}</span>`;
+    if (crumb) {
+      crumb.innerHTML = `<span class="crumb-grp">${grpName}</span><span class="crumb-sep" aria-hidden="true">/</span><span class="crumb-cur">${num}${labels[activeIx] || ''}</span>`;
+    }
+    const sideCount = el('#sideCount');
+    if (sideCount) sideCount.textContent = `${activeIx + 1} / ${chapters.length}`;
+    const sideProg = el('#sideProgFill');
+    if (sideProg) sideProg.style.width = `${Math.round(((activeIx + 1) / Math.max(1, chapters.length)) * 100)}%`;
+    const prevBtn = el('#prevChBtn');
+    const nextBtn = el('#nextChBtn');
+    if (prevBtn) {
+      prevBtn.disabled = activeIx <= 0;
+      prevBtn.title = activeIx > 0 ? `Previous: ${labels[activeIx - 1]} ([)` : 'First chapter';
+    }
+    if (nextBtn) {
+      nextBtn.disabled = activeIx >= chapters.length - 1;
+      nextBtn.title = activeIx < chapters.length - 1 ? `Next: ${labels[activeIx + 1]} (])` : 'Last chapter';
+    }
+  }
+
+  function stepChapter(delta) {
+    const next = activeIx + delta;
+    if (next < 0 || next >= chapters.length) return;
+    location.hash = `#${chapters[next].id}`;
   }
 
   function renderOutline() {
@@ -1016,9 +1190,10 @@ add  x2, x2, x3</pre>
         ${ids.map(i => {
           const cid = chapters[i].id;
           const isCur = i === activeIx;
+          const isDone = C7.studied.has(cid);
           const excerpt = rawTerm ? findExcerpt(chapters[i].textContent, terms) : '';
-          return `<a class="${isCur ? 'selected' : ''}" href="#${cid}" aria-current="${isCur ? 'location' : 'false'}">
-            <span class="ch-num">${chapterNums[i] || '•'}</span><span class="ch-lbl">${labels[i]}</span>
+          return `<a class="${isCur ? 'selected' : ''} ${isDone ? 'is-done' : ''}" href="#${cid}" aria-current="${isCur ? 'location' : 'false'}">
+            <span class="ch-num">${chapterNums[i] || '•'}</span><span class="ch-lbl">${labels[i]}</span>${isDone ? '<span class="ch-done" aria-label="Studied">✓</span>' : ''}
             ${excerpt ? `<span class="match-excerpt">${excerpt}</span>` : ''}
           </a>`;
         }).join('')}
@@ -1047,6 +1222,17 @@ add  x2, x2, x3</pre>
     if (activeLink && !rawTerm) activeLink.scrollIntoView({ block: 'nearest' });
   }
 
+  function syncStudiedUi() {
+    const cnt = C7.studied.get().size;
+    const row = el('#sideStudiedRow');
+    const txt = el('#sideStudiedText');
+    if (row) row.hidden = cnt === 0;
+    if (txt) txt.textContent = `${cnt} / ${chapters.length} studied`;
+    renderOutline();
+  }
+  C7.studied.subscribe(syncStudiedUi);
+  syncStudiedUi();
+
   C7.initManualShell(
     manualPane,
     el('#manualToc'),
@@ -1064,10 +1250,23 @@ add  x2, x2, x3</pre>
         syncCrumb();
         renderOutline();
       }
-    }
+    },
+    el('#mobileToc')
   );
 
-  // --- Command Palette (Ctrl K / ⌘ K) — works from both Landing Page & Manual ---
+  // Recent chapters history for Command Palette
+  let recentIds = [];
+  try {
+    const savedRecent = JSON.parse(C7.store.get('c7recent', '[]'));
+    if (Array.isArray(savedRecent)) recentIds = savedRecent.filter(id => chapters.some(c => c.id === id)).slice(0, 4);
+  } catch {}
+  function recordRecent(id) {
+    if (!chapters.some(c => c.id === id)) return;
+    recentIds = [id, ...recentIds.filter(x => x !== id)].slice(0, 4);
+    C7.store.set('c7recent', JSON.stringify(recentIds));
+  }
+
+  // --- Command Palette (Ctrl K / ⌘ K) ---
   const palette = document.getElementById('cmdPalette');
   const cmdInput = document.getElementById('cmdInput');
   const cmdList = document.getElementById('cmdList');
@@ -1078,8 +1277,8 @@ add  x2, x2, x3</pre>
   let paletteOpener = null;
 
   const QUICK_ACTIONS = [
-    { id: '__home', href: '#home', title: 'Landing page & overview', group: 'Quick jump', text: 'home overview landing hero showcase start' },
-    { id: '__pdf', href: PDF_URL, external: true, title: 'Open PDF technical manual (24 pp.)', group: 'Download', text: 'pdf manual print book 24 pages download' },
+    { id: '__home', href: '#home', title: 'Overview · Landing page', group: 'Quick jump', text: 'home overview landing hero showcase' },
+    { id: '__pdf', href: PDF_URL, external: true, title: 'PDF technical manual (24 pp.)', group: 'Download', text: 'pdf manual print book 24 pages download' },
     { id: '__exe', href: EXE_URL, external: true, title: 'Download riscVisualizer for Windows · x64', group: 'Download', text: 'download windows exe installer desktop app v1.0.1' }
   ];
 
@@ -1092,7 +1291,12 @@ add  x2, x2, x3</pre>
       const num = chapterNums[i] ? `${chapterNums[i]} · ` : '';
       return { id: sec.id, href: `#${sec.id}`, title: `${num}${labels[i]}`, group: grp, text: `${chapterNums[i]} ${labels[i]} ${sec.textContent}` };
     });
-    const allItems = [...QUICK_ACTIONS, ...chapterItems];
+    const recentItems = !terms.length ? recentIds.map(id => {
+      const it = chapterItems.find(c => c.id === id);
+      return it ? { ...it, group: 'Recent' } : null;
+    }).filter(Boolean) : [];
+    const seenIds = new Set(recentItems.map(r => r.id));
+    const allItems = [...recentItems, ...QUICK_ACTIONS, ...chapterItems.filter(c => !seenIds.has(c.id))];
 
     cmdResults = !terms.length ? allItems : allItems.filter(it => {
       const hay = it.text.toLowerCase();
@@ -1142,11 +1346,8 @@ add  x2, x2, x3</pre>
     const item = cmdResults[idx];
     if (!item) return;
     palette.close();
-    if (item.external) {
-      window.open(item.href, '_blank', 'noopener');
-    } else {
-      location.hash = item.href;
-    }
+    if (item.external) window.open(item.href, '_blank', 'noopener');
+    else location.hash = item.href;
   }
 
   if (palette) {
@@ -1178,7 +1379,7 @@ add  x2, x2, x3</pre>
     });
   }
 
-  // --- Routing: empty / # / #home -> Landing Page; any chapter or legacy #/<chapter>/... -> Manual ---
+  // --- Routing: empty / # / #home ALWAYS opens Landing Page directly ---
   function resolveRoute(h = location.hash) {
     if (!h || h === '#' || h === '#home') return { mode: 'landing', id: 'home' };
     if (h.startsWith('#/')) {
@@ -1194,12 +1395,15 @@ add  x2, x2, x3</pre>
 
   function closeDrawers() {
     ui.classList.remove('browse');
+    navManualWrap?.classList.remove('is-open');
     if (mobileNavSheet) mobileNavSheet.hidden = true;
+    if (drawerBackdrop) drawerBackdrop.hidden = true;
     el('#drawer')?.setAttribute('aria-expanded', 'false');
   }
 
   function navigate(instant = false) {
     const route = resolveRoute(location.hash);
+    const modeChanged = viewMode !== route.mode;
     viewMode = route.mode;
     closeDrawers();
 
@@ -1207,8 +1411,9 @@ add  x2, x2, x3</pre>
     ui.classList.toggle('mode-manual', viewMode === 'manual');
 
     if (viewMode === 'landing') {
-      syncTopNav();
+      syncTopNav(instant);
       landingHost.scrollTo({ top: 0, behavior: instant ? 'auto' : 'smooth' });
+      if (landingScrollFill) landingScrollFill.style.transform = 'scaleX(0)';
       document.title = 'riscVisualizer · RV32I processor simulator & technical manual';
       return;
     }
@@ -1216,13 +1421,13 @@ add  x2, x2, x3</pre>
     const prevIx = activeIx;
     activeId = route.id;
     activeIx = Math.max(0, chapters.findIndex(c => c.id === route.id));
+    recordRecent(route.id);
     const grpIdx = groups.findIndex(([, a, b]) => activeIx >= a && activeIx < b);
     if (grpIdx >= 0) openGroups.add(grpIdx);
-    syncTopNav();
+    syncTopNav(instant);
     syncCrumb();
     renderOutline();
-    // Instant jump when switching views or crossing > 3 chapters so scroll-spy & active pill settle immediately
-    const jumpInstant = instant || Math.abs(activeIx - prevIx) > 3;
+    const jumpInstant = instant || modeChanged || Math.abs(activeIx - prevIx) > 3;
     C7.scrollToManualSection(route.id, jumpInstant);
     const heading = chapters[activeIx]?.querySelector('h1')?.textContent || 'Technical manual';
     document.title = `${heading} · riscVisualizer`;
@@ -1244,20 +1449,35 @@ add  x2, x2, x3</pre>
       if (heroAutoPlay) startHeroTimer(); else clearInterval(heroTimer);
       return;
     }
-    if (a.matches('.lp-win-tab')) {
-      selectShowcase(a.dataset.view);
+    if (a.matches('.cx-tab')) {
+      selectShowcase(a.dataset.view, true);
       return;
     }
+    if (a.matches('[data-aud]')) {
+      renderAudience(a.dataset.aud);
+      return;
+    }
+    if (a.matches('[data-bench]')) {
+      setBenchMode(a.dataset.bench);
+      return;
+    }
+    if (a.id === 'fontDownBtn') { C7.stepFontScale(-1); return; }
+    if (a.id === 'fontUpBtn') { C7.stepFontScale(1); return; }
+    if (a.id === 'resetStudiedBtn') { C7.studied.clear(); return; }
     if (a.id === 'heroWinZoom') {
-      C7.openLightbox(activeView.src, activeView.title, a);
+      const v = SHOWCASE_VIEWS[showcaseIdx];
+      const items = SHOWCASE_VIEWS.map(s => ({ src: s.src, alt: `${s.label} — ${s.sub}` }));
+      C7.openLightbox(v.src, `${v.label} — ${v.sub}`, a, items, showcaseIdx);
       return;
     }
+    if (a.id === 'prevChBtn') { stepChapter(-1); return; }
+    if (a.id === 'nextChBtn') { stepChapter(1); return; }
     if (a.id === 'openPalette') { openPalette(a); return; }
     if (a.id === 'manualFocusBtn') {
       focusChapter = !focusChapter;
       ui.classList.toggle('manual-focus-chapter', focusChapter);
       a.setAttribute('aria-pressed', String(focusChapter));
-      a.querySelector('span').textContent = focusChapter ? 'All 21 chapters' : 'Single chapter';
+      a.querySelector('span').textContent = focusChapter ? 'All 21' : 'Single';
       C7.scrollToManualSection(activeId, true);
       return;
     }
@@ -1265,9 +1485,11 @@ add  x2, x2, x3</pre>
       if (viewMode === 'landing') {
         const willOpen = mobileNavSheet.hidden;
         mobileNavSheet.hidden = !willOpen;
+        if (drawerBackdrop) drawerBackdrop.hidden = !willOpen;
         a.setAttribute('aria-expanded', String(willOpen));
       } else {
         const open = ui.classList.toggle('browse');
+        if (drawerBackdrop) drawerBackdrop.hidden = !open;
         a.setAttribute('aria-expanded', String(open));
         if (open) search.focus();
       }
@@ -1276,7 +1498,8 @@ add  x2, x2, x3</pre>
     if (a.id === 'focusBtn') {
       const focused = ui.classList.toggle('focus-mode');
       a.setAttribute('aria-pressed', String(focused));
-      a.querySelector('span').textContent = focused ? 'Show sidebar' : 'Hide sidebar';
+      a.setAttribute('aria-label', focused ? 'Show chapter sidebar' : 'Hide chapter sidebar');
+      a.title = focused ? 'Show chapter sidebar' : 'Hide chapter sidebar';
       return;
     }
     if (a.id === 'theme') { C7.toggleTheme(); return; }
@@ -1292,17 +1515,16 @@ add  x2, x2, x3</pre>
       search.focus();
       return;
     }
-    if (a.closest('#mobileNavSheet') && a.matches('a')) {
-      closeDrawers();
-    }
-    if (a.closest('#tree') && a.matches('a')) {
+    if (a.closest('#mobileNavSheet, #tree, #navPopover') && a.matches('a')) {
       closeDrawers();
     }
   };
 
-  // Allow clicking the hero window screenshot itself to open Lightbox
+  drawerBackdrop?.addEventListener('click', closeDrawers);
   el('#heroWinImg')?.addEventListener('click', () => {
-    C7.openLightbox(activeView.src, activeView.title, el('#heroWinZoom'));
+    const v = SHOWCASE_VIEWS[showcaseIdx];
+    const items = SHOWCASE_VIEWS.map(s => ({ src: s.src, alt: `${s.label} — ${s.sub}` }));
+    C7.openLightbox(v.src, `${v.label} — ${v.sub}`, el('#heroWinZoom'), items, showcaseIdx);
   });
 
   search.oninput = renderOutline;
@@ -1327,9 +1549,18 @@ add  x2, x2, x3</pre>
     if (e.key === 'Escape' && (ui.classList.contains('browse') || (mobileNavSheet && !mobileNavSheet.hidden))) {
       closeDrawers();
       el('#drawer')?.focus();
+      return;
+    }
+    const tag = (e.target && e.target.tagName) || '';
+    if (viewMode === 'manual' && !e.ctrlKey && !e.metaKey && !e.altKey && !['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) {
+      if (e.key === '[') { e.preventDefault(); stepChapter(-1); }
+      else if (e.key === ']') { e.preventDefault(); stepChapter(1); }
     }
   });
 
   addEventListener('hashchange', () => navigate(false));
   navigate(true);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => moveNavGlide(true));
+  }
 })();
