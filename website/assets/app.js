@@ -673,9 +673,11 @@
         </div>`;
     }
     if (manualState.mobileToc) {
+      const pdfUrl = window.C7_PDF_URL || '../docs/riscVisualizer.pdf';
       manualState.mobileToc.innerHTML = `
         <div class="mtoc-head"><span>On this page</span><small>${secIdx + 1} / ${sections.length}</small></div>
-        <nav aria-label="On this page">${linksHtml}</nav>`;
+        <nav aria-label="On this page">${linksHtml}</nav>
+        <div class="mtoc-foot"><a href="${pdfUrl}">↓ PDF (24 pp.)</a><a href="#home">← Overview</a></div>`;
     }
   }
 

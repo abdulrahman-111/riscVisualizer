@@ -19,11 +19,11 @@
     overflow: hidden;
   }
   html.light #course {
-    --cx-bg: #f3f7f6;
-    --cx-bg-alt: #e9f0ee;
+    --cx-bg: #f8fbfa;
+    --cx-bg-alt: #eff5f3;
     --cx-surface: #ffffff;
-    --cx-border: rgba(16, 49, 41, 0.13);
-    --cx-border-hi: rgba(0, 100, 71, 0.38);
+    --cx-border: rgba(12, 42, 34, 0.11);
+    --cx-border-hi: rgba(0, 108, 76, 0.36);
   }
 
   #course a, #course button {
@@ -490,6 +490,29 @@
   #course #theme:hover svg { transform: rotate(24deg); transition: transform 0.28s ease; }
   #course #drawer { display: none; }
 
+  #course .hdr-star {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: rgba(144, 231, 195, 0.08);
+    border: 1px solid rgba(144, 231, 195, 0.24);
+    color: #e4f7ef;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+  }
+  #course .hdr-star:hover {
+    background: rgba(195, 252, 87, 0.14);
+    border-color: rgba(195, 252, 87, 0.48);
+    color: #c3fc57;
+    transform: translateY(-1px);
+  }
+  #course .hdr-star svg:nth-child(2) { color: #c3fc57; }
+
   #course .hdr-dl {
     position: relative;
     overflow: hidden;
@@ -790,6 +813,18 @@
   }
   #course .cx-btn-secondary svg { transition: transform 0.2s ease; }
   #course .cx-btn-secondary:hover svg { transform: translateX(3px); }
+  #course .cx-btn-star {
+    background: rgba(144, 231, 195, 0.07);
+    color: var(--mint);
+    border: 1px solid rgba(144, 231, 195, 0.24);
+  }
+  html.light #course .cx-btn-star { background: #ffffff; color: #00583e; border-color: var(--edge); }
+  #course .cx-btn-star:hover {
+    background: rgba(195, 252, 87, 0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  html.light #course .cx-btn-star:hover { background: #e3f5ec; color: #004e37; border-color: #006447; }
 
   #course .cx-micro {
     display: flex;
@@ -1630,7 +1665,7 @@
 
   /* Manual Reading Workspace + Floating Glass Sticky Bar */
   #course .workspace-host { position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--cx-bg); }
-  #course .manual-host { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 252px; }
+  #course .manual-host { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
   #course .read-progress { position: absolute; top: 0; left: 0; right: 0; height: 2px; z-index: 25; pointer-events: none; }
   #course .read-progress-fill {
     height: 100%;
@@ -1744,9 +1779,8 @@
   #course .sub-ghost.sub-icon { width: 30px; padding: 0; }
   #course .sub-ghost.sub-aa { font: 600 12px var(--font-mono); min-width: 32px; padding: 0 8px; }
 
-  /* Integrated "On this page ▾" Glass Popover (visible only < 1240px) */
-  #course .mtoc-wrap { position: relative; display: none; }
-  #course .mtoc-sep { display: none; }
+  /* Integrated "On this page ▾" Glass Popover */
+  #course .mtoc-wrap { position: relative; display: inline-flex; }
   #course .mtoc-trigger svg { transition: transform 0.2s ease; }
   #course .mtoc-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
   #course .mtoc-popover {
@@ -1792,6 +1826,22 @@
     line-height: 1.35;
   }
   #course .mtoc-popover nav a:hover { background: var(--select); color: var(--ink); }
+  #course .mtoc-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--cx-border);
+  }
+  #course .mtoc-foot a {
+    font: 600 11.5px var(--font-mono);
+    color: var(--mint);
+    padding: 4px 7px;
+    border-radius: 6px;
+  }
+  #course .mtoc-foot a:hover { background: var(--select); color: var(--accent); }
 
   /* Floating Frameless Right-Side "On this page" Rail */
   #course .manual-toc {
@@ -1882,7 +1932,6 @@
     box-shadow: var(--shadow);
   }
   #course .back-to-top[hidden] { display: none; }
-  @media (min-width: 1240px) { #course .back-to-top { display: none !important; } }
 
   /* =========================================================
      4. COMMAND PALETTE MODAL (Ctrl K)
@@ -1973,12 +2022,6 @@
   /* =========================================================
      6. RESPONSIVE BREAKPOINTS
      ========================================================= */
-  @media (max-width: 1239px) {
-    #course .manual-host { grid-template-columns: 1fr; }
-    #course .manual-toc { display: none; }
-    #course .mtoc-wrap, #course .mtoc-sep { display: inline-flex; }
-  }
-
   @media (max-width: 1199px) {
     #course.mode-manual .work { display: flex; position: relative; }
     #course .outline {
@@ -2000,10 +2043,12 @@
       visibility: visible;
     }
     #course .mobileLinks { display: flex; }
-    #course .focus-btn { display: none; }
+    #course .focus-btn, #course .focus-sep { display: none; }
   }
 
-  @media (max-width: 1080px) {
+  @media (max-width: 1120px) {
+    #course .hdr-star-label { display: none; }
+    #course .hdr-star { padding: 0 9px; gap: 4px; }
     #course .hdr-search-text { display: none; }
     #course .hdr-search { padding: 0 9px; gap: 5px; }
     #course .codex-nav > a,
@@ -2038,7 +2083,7 @@
     #course .hdr-icon-btn { width: 32px; height: 32px; }
     #course .hdr-search kbd { display: none; }
     #course .hdr-search { width: 32px; height: 32px; padding: 0; justify-content: center; }
-    #course .hdr-gh { display: none; }
+    #course .hdr-star { display: none; }
     #course .hdr-dl .dl-full { display: none; }
     #course .hdr-dl .dl-short { display: inline; }
     #course .hdr-dl { height: 32px; padding: 0 11px; font-size: 12.5px; }
@@ -2054,5 +2099,278 @@
     #course .mtoc-trigger::before { content: "Page"; font-size: 12px; }
     #course .mtoc-popover { position: fixed; top: 100px; left: 12px; right: 12px; width: auto; }
     #course .chapter-pager { grid-template-columns: 1fr; }
+  }
+
+  /* =========================================================
+     7. STUDIO PORCELAIN & EMERALD LIGHT MODE
+     ========================================================= */
+  html.light #course .site-header {
+    background: rgba(252, 254, 253, 0.86);
+    color: #0c221d;
+    border-bottom-color: rgba(12, 42, 34, 0.1);
+    box-shadow: 0 1px 0 rgba(12, 42, 34, 0.04), 0 4px 20px rgba(10, 35, 29, 0.04);
+  }
+  html.light #course .hdr-scroll-fill {
+    background: linear-gradient(90deg, #1b9b74, #005c41);
+  }
+  html.light #course .logo {
+    color: #0c221d;
+  }
+  html.light #course .logo img {
+    width: 30px;
+    height: 24px;
+    padding: 3px 4px;
+    border-radius: 7px;
+    background: #0d2824;
+    box-shadow: 0 2px 6px rgba(13, 40, 36, 0.22);
+  }
+  html.light #course .nav-glide {
+    background: rgba(0, 108, 76, 0.1);
+    border-color: rgba(0, 108, 76, 0.24);
+  }
+  html.light #course .codex-nav > a,
+  html.light #course .codex-nav .nav-pop-wrap > a {
+    color: #47635c;
+  }
+  html.light #course .codex-nav > a:hover,
+  html.light #course .codex-nav .nav-pop-wrap > a:hover {
+    color: #0c221d;
+  }
+  html.light #course .codex-nav a[aria-current="page"] {
+    color: #005c41;
+  }
+
+  /* Light Manual Quick-Jump Popover */
+  html.light #course .nav-popover {
+    background: #ffffff;
+    border-color: rgba(12, 42, 34, 0.14);
+    box-shadow: 0 24px 60px rgba(10, 35, 29, 0.16), 0 2px 8px rgba(10, 35, 29, 0.06);
+  }
+  html.light #course .nav-pop-item:hover {
+    background: #edf7f3;
+    border-color: rgba(0, 108, 76, 0.24);
+  }
+  html.light #course .nav-pop-num {
+    color: #005c41;
+    background: #dff2ea;
+  }
+  html.light #course .nav-pop-item strong { color: #0c221d; }
+  html.light #course .nav-pop-item small { color: #547068; }
+  html.light #course .nav-pop-foot { border-top-color: rgba(12, 42, 34, 0.1); }
+  html.light #course .nav-pop-foot a { color: #006c4c; }
+  html.light #course .nav-pop-foot a:hover { color: #004c35; background: #edf7f3; }
+
+  /* Light Header Right Controls */
+  html.light #course .hdr-search {
+    background: #f1f6f4;
+    border-color: rgba(12, 42, 34, 0.13);
+    color: #47635c;
+  }
+  html.light #course .hdr-search:hover {
+    background: #ffffff;
+    border-color: rgba(0, 108, 76, 0.42);
+    color: #0c221d;
+  }
+  html.light #course .hdr-search kbd {
+    background: #ffffff;
+    border-color: rgba(12, 42, 34, 0.15);
+    color: #005c41;
+  }
+  html.light #course .hdr-icon-btn {
+    background: #f1f6f4;
+    border-color: rgba(12, 42, 34, 0.13);
+    color: #25433c;
+  }
+  html.light #course .hdr-icon-btn:hover {
+    background: #e1f3ec;
+    border-color: rgba(0, 108, 76, 0.4);
+    color: #005c41;
+  }
+  html.light #course .hdr-star {
+    background: #f1f6f4;
+    border-color: rgba(12, 42, 34, 0.14);
+    color: #0f2c25;
+  }
+  html.light #course .hdr-star svg:nth-child(2) { color: #b97800; }
+  html.light #course .hdr-star:hover {
+    background: #e1f3ec;
+    border-color: rgba(0, 108, 76, 0.42);
+    color: #005c41;
+  }
+  html.light #course .hdr-dl {
+    background: #006c4c;
+    color: #ffffff;
+    box-shadow: 0 2px 10px rgba(0, 108, 76, 0.22);
+  }
+  html.light #course .hdr-dl:hover {
+    background: #00825b;
+    color: #ffffff;
+    box-shadow: 0 6px 20px rgba(0, 108, 76, 0.3);
+  }
+
+  /* Light Mobile Nav Sheet */
+  html.light #course .mobile-nav-sheet {
+    background: rgba(252, 254, 253, 0.97);
+    border-bottom-color: rgba(12, 42, 34, 0.12);
+    box-shadow: 0 18px 40px rgba(10, 35, 29, 0.14);
+  }
+  html.light #course .mobile-nav-sheet a {
+    background: #f1f6f4;
+    border-color: rgba(12, 42, 34, 0.1);
+    color: #0c221d;
+  }
+  html.light #course .mobile-nav-sheet a:hover {
+    background: #dff2ea;
+    border-color: rgba(0, 108, 76, 0.35);
+    color: #005c41;
+  }
+
+  /* Light Hero, Stage, Cards & Footer */
+  html.light #course .cx-pill {
+    background: #ffffff;
+    border-color: rgba(0, 108, 76, 0.2);
+    color: #005c41;
+    box-shadow: 0 2px 10px rgba(10, 35, 29, 0.05);
+  }
+  html.light #course .cx-stage {
+    border-color: rgba(12, 42, 34, 0.14);
+    box-shadow: 0 24px 64px rgba(10, 35, 29, 0.13), 0 2px 8px rgba(10, 35, 29, 0.05);
+  }
+  html.light #course .cx-stage-chrome {
+    background: #eef4f2;
+    border-bottom-color: rgba(12, 42, 34, 0.1);
+    color: #0c221d;
+  }
+  html.light #course .cx-chrome-dots span:nth-child(1) { background: #c5d6d0; }
+  html.light #course .cx-chrome-dots span:nth-child(2) { background: #65b89a; }
+  html.light #course .cx-chrome-dots span:nth-child(3) { background: #006c4c; }
+  html.light #course .cx-chrome-label { color: #47635c; }
+  html.light #course .cx-chrome-link { color: #006c4c; }
+  html.light #course .cx-chrome-link:hover { color: #004c35; }
+  html.light #course .cx-chrome-zoom {
+    background: #ffffff;
+    border: 1px solid rgba(12, 42, 34, 0.12);
+    color: #1d3c35;
+  }
+  html.light #course .cx-chrome-zoom:hover {
+    background: #dff2ea;
+    border-color: #006c4c;
+    color: #005c41;
+  }
+  html.light #course .cx-tab:hover { background: #f3f9f6; }
+
+  html.light #course .cx-pipe-card,
+  html.light #course .cx-layer,
+  html.light #course .cx-aud-card,
+  html.light #course .cx-stat,
+  html.light #course .cx-morph {
+    box-shadow: 0 1px 3px rgba(10, 35, 29, 0.04), 0 10px 26px rgba(10, 35, 29, 0.05);
+  }
+  html.light #course .cx-stage-box {
+    background: #f5f9f8;
+    border-color: rgba(12, 42, 34, 0.12);
+  }
+  html.light #course .cx-stage-box.is-active {
+    background: #e1f5ec;
+    border-color: #006c4c;
+    box-shadow: 0 6px 18px rgba(0, 108, 76, 0.12);
+  }
+  html.light #course .cx-stage-box.is-fwd {
+    background: #ebf8f2;
+    border-color: #1f8a67;
+  }
+  html.light #course .cx-morph-nums em.is-lime {
+    background: #dff2ea;
+    color: #005c41;
+  }
+
+  /* Light Footer & Avatar Stack */
+  html.light #course .cx-footer {
+    background: #eef4f2;
+    border-top-color: rgba(12, 42, 34, 0.11);
+    color: #47635c;
+  }
+  html.light #course .cx-footer-links a { color: #35524b; }
+  html.light #course .cx-footer-links a:hover { color: #005c41; }
+  html.light #course .avatar-stack {
+    background: #ffffff;
+    border-color: rgba(12, 42, 34, 0.13);
+    box-shadow: 0 1px 3px rgba(10, 35, 29, 0.05);
+  }
+  html.light #course .avatar-stack:hover {
+    background: #e5f5ee;
+    border-color: #006c4c;
+  }
+  html.light #course .mini-av { border-color: #ffffff; }
+  html.light #course .stack-lbl { color: #005c41; }
+
+  /* Light Manual Sidebar, Subbar & Back-to-Top */
+  html.light #course .outline {
+    background: #f1f6f4;
+    border-right-color: rgba(12, 42, 34, 0.1);
+  }
+  html.light #course .count span {
+    background: #ffffff;
+    border-color: rgba(12, 42, 34, 0.12);
+    color: #005c41;
+  }
+  html.light #course .side-studied-row {
+    background: #dff2ea;
+    border-color: rgba(0, 108, 76, 0.25);
+    color: #005c41;
+  }
+  html.light #course .side-filter input {
+    background: #ffffff;
+    border-color: rgba(12, 42, 34, 0.14);
+  }
+  html.light #course .progress-box {
+    background: #ffffff;
+    border-color: rgba(12, 42, 34, 0.11);
+  }
+  html.light #course .side-keys kbd {
+    background: #f1f6f4;
+    color: #005c41;
+  }
+  html.light #course #tree a:hover {
+    background: rgba(0, 108, 76, 0.07);
+  }
+  html.light #course .manual-subbar {
+    background: rgba(248, 251, 250, 0.88);
+    border-bottom-color: rgba(12, 42, 34, 0.1);
+  }
+  html.light #course .chapter-pager a {
+    background: #ffffff;
+    border-color: rgba(12, 42, 34, 0.12);
+    box-shadow: 0 2px 8px rgba(10, 35, 29, 0.05);
+  }
+  html.light #course .chapter-pager a:hover {
+    background: #f2faf6;
+    border-color: #006c4c;
+    box-shadow: 0 10px 24px rgba(10, 35, 29, 0.1);
+  }
+  html.light #course .back-to-top {
+    background: #ffffff;
+    color: #005c41;
+    border-color: rgba(0, 108, 76, 0.3);
+    box-shadow: 0 6px 20px rgba(10, 35, 29, 0.12);
+  }
+  html.light #course .back-to-top:hover {
+    background: #e3f5ec;
+  }
+  html.light #course .drawer-backdrop {
+    background: rgba(12, 34, 29, 0.32);
+  }
+  html.light #course .section-actions button {
+    background: #ffffff;
+    border-color: rgba(12, 42, 34, 0.14);
+    color: #214039;
+  }
+  html.light #course .section-actions button:hover {
+    background: #e3f5ec;
+    border-color: #006c4c;
+    color: #004c35;
+  }
+  @media (max-width: 640px) {
+    html.light #course .logo img { width: 24px; height: 20px; padding: 2px 3px; border-radius: 6px; }
   }
 }

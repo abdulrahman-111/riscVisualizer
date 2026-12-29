@@ -30,7 +30,8 @@
     menu: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>',
     search: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>',
     download: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
-    github: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.02c-3.34.73-4.04-1.61-4.04-1.61a3.18 3.18 0 0 0-1.33-1.76c-1.09-.74.08-.73.08-.73a2.52 2.52 0 0 1 1.84 1.24 2.55 2.55 0 0 0 3.49 1 2.56 2.56 0 0 1 .76-1.61c-2.67-.3-5.47-1.33-5.47-5.93a4.64 4.64 0 0 1 1.24-3.22 4.31 4.31 0 0 1 .12-3.18s1.01-.32 3.3 1.23a11.38 11.38 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23a4.31 4.31 0 0 1 .12 3.18 4.64 4.64 0 0 1 1.24 3.22c0 4.61-2.81 5.63-5.48 5.92a2.86 2.86 0 0 1 .82 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg>',
+    github: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.02c-3.34.73-4.04-1.61-4.04-1.61a3.18 3.18 0 0 0-1.33-1.76c-1.09-.74.08-.73.08-.73a2.52 2.52 0 0 1 1.84 1.24 2.55 2.55 0 0 0 3.49 1 2.56 2.56 0 0 1 .76-1.61c-2.67-.3-5.47-1.33-5.47-5.93a4.64 4.64 0 0 1 1.24-3.22 4.31 4.31 0 0 1 .12-3.18s1.01-.32 3.3 1.23a11.38 11.38 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23a4.31 4.31 0 0 1 .12 3.18 4.64 4.64 0 0 1 1.24 3.22c0 4.61-2.81 5.63-5.48 5.92a2.86 2.86 0 0 1 .82 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg>',
+    star: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
     arrowRight: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>',
     chevron: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>',
     chevLeft: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>',
@@ -431,6 +432,9 @@
               <a class="cx-btn cx-btn-secondary" href="#start">
                 <span>Read the manual</span>${ICONS.arrowRight}
               </a>
+              <a class="cx-btn cx-btn-star" href="${PROJECT}" target="_blank" rel="noopener" aria-label="Star riscVisualizer on GitHub">
+                ${ICONS.star}<span>Star on GitHub</span>
+              </a>
             </div>
 
             <div class="cx-micro cx-blur-in" style="--d:260ms">
@@ -639,6 +643,7 @@
             <div class="cx-cta-row">
               <a class="cx-btn cx-btn-primary" href="${EXE_URL}">${ICONS.download}<span>Download for Windows</span></a>
               <a class="cx-btn cx-btn-secondary" href="#start"><span>Open manual</span>${ICONS.arrowRight}</a>
+              <a class="cx-btn cx-btn-star" href="${PROJECT}" target="_blank" rel="noopener">${ICONS.star}<span>Star on GitHub</span></a>
             </div>
           </div>
         </section>
@@ -703,8 +708,8 @@
           <kbd>${kbdHint}</kbd>
         </button>
         <button id="theme" type="button" class="hdr-icon-btn" data-icon-btn="theme" aria-label="Switch theme" title="Switch theme"></button>
-        <a class="hdr-icon-btn hdr-gh" href="${PROJECT}" aria-label="Star riscVisualizer on GitHub" title="GitHub">
-          ${ICONS.github}
+        <a class="hdr-star" href="${PROJECT}" target="_blank" rel="noopener" aria-label="Star riscVisualizer on GitHub" title="Star repo on GitHub">
+          ${ICONS.github}${ICONS.star}<span class="hdr-star-label">Star repo</span>
         </a>
         <a class="hdr-dl" href="${EXE_URL}" aria-label="Download riscVisualizer for Windows x64">
           ${ICONS.download}<span class="dl-full">Download</span><span class="dl-short">Win</span>
@@ -773,23 +778,18 @@
                   </button>
                   <div class="mtoc-popover" id="mobileToc" hidden></div>
                 </div>
-                <span class="sub-sep mtoc-sep" aria-hidden="true"></span>
+                <span class="sub-sep" aria-hidden="true"></span>
                 <div class="sub-step-pair" role="group" aria-label="Step chapters">
                   <button type="button" id="prevChBtn" class="sub-ghost sub-icon" aria-label="Previous chapter" title="Previous chapter ([)">${ICONS.chevLeft}</button>
                   <button type="button" id="nextChBtn" class="sub-ghost sub-icon" aria-label="Next chapter" title="Next chapter (])">${ICONS.chevRight}</button>
                 </div>
-                <span class="sub-sep" aria-hidden="true"></span>
-                <button type="button" id="fontCycleBtn" class="sub-ghost sub-aa" aria-pressed="false" aria-label="Cycle text size" title="Text size: 100% (click to cycle)">Aa</button>
-                <button type="button" id="manualFocusBtn" class="sub-ghost" aria-pressed="false" title="Switch to continuous scroll across all 21 chapters">
-                  <span>All 21</span>
-                </button>
+                <span class="sub-sep focus-sep" aria-hidden="true"></span>
                 <button type="button" id="focusBtn" class="sub-ghost sub-icon focus-btn" aria-pressed="false" aria-label="Hide chapter sidebar" title="Hide chapter sidebar">
                   ${ICONS.sidebar}
                 </button>
               </div>
             </div>
           </div>
-          <aside class="manual-toc" id="manualToc" aria-label="On this page"></aside>
           <button type="button" class="back-to-top" id="backToTop" hidden>↑ Top</button>
         </div>
       </div>
@@ -1238,7 +1238,7 @@
 
   C7.initManualShell(
     manualPane,
-    el('#manualToc'),
+    null,
     el('#readProgressFill'),
     el('#backToTop'),
     secId => {
@@ -1469,7 +1469,6 @@
       setBenchMode(a.dataset.bench);
       return;
     }
-    if (a.id === 'fontCycleBtn') { C7.stepFontScale(1); return; }
     if (a.id === 'mobileTocBtn') {
       const pop = el('#mobileToc');
       if (pop) {
@@ -1489,15 +1488,6 @@
     if (a.id === 'prevChBtn') { stepChapter(-1); return; }
     if (a.id === 'nextChBtn') { stepChapter(1); return; }
     if (a.id === 'openPalette') { openPalette(a); return; }
-    if (a.id === 'manualFocusBtn') {
-      focusChapter = !focusChapter;
-      ui.classList.toggle('manual-focus-chapter', focusChapter);
-      a.setAttribute('aria-pressed', String(!focusChapter));
-      a.querySelector('span').textContent = focusChapter ? 'All 21' : 'Single';
-      a.title = focusChapter ? 'Switch to continuous scroll across all 21 chapters' : 'Return to focused single-chapter view';
-      C7.scrollToManualSection(activeId, true);
-      return;
-    }
     if (a.id === 'drawer') {
       if (viewMode === 'landing') {
         const willOpen = mobileNavSheet.hidden;

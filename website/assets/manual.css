@@ -37,6 +37,10 @@
     top: 0;
     white-space: nowrap;
   }
+  html.light main .barrow, html.light #course .bars .barrow { color: #0c221d; font-weight: 600; }
+  html.light .barrow b { background: linear-gradient(90deg, #35a884, #65cca9); }
+  html.light .barrow:last-child b { background: linear-gradient(90deg, #007d59, #005c41); }
+  html.light .barrow b::after { color: #0c221d; }
   main .bars:has(.barrow), #course .art .bars:has(.barrow) { padding: 16px 64px 16px 18px; }
   .abstract {
     padding: 14px 16px;
