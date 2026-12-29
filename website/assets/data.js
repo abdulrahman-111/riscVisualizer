@@ -1,10 +1,12 @@
 /* Single source of truth for riscVisualizer release metadata, benchmark counters, FPGA timing estimates, route parsing, and search ranking */
 ((root) => {
-  const PROJECT = 'https://github.com/abdulrahman-111/riscVisualizer';
+  const REPO = 'abdulrahman-111/riscVisualizer';
+  const PROJECT = `https://github.com/${REPO}`;
   const VERSION = 'v1.0.1';
 
   const RELEASE = Object.freeze({
     version: VERSION,
+    repo: REPO,
     projectUrl: PROJECT,
     exeUrl: `${PROJECT}/releases/download/${VERSION}/riscVisualizer.exe`,
     releaseUrl: `${PROJECT}/releases/tag/${VERSION}`,

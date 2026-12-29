@@ -3,6 +3,7 @@
   const C7 = window.C7;
   const DATA = window.C7_DATA;
   const REL = DATA.RELEASE;
+  const REPO = REL.repo;
   const PROJECT = REL.projectUrl;
   const VERSION = REL.version;
   const EXE_URL = REL.exeUrl;
@@ -800,7 +801,7 @@
             <div class="cx-cta-row">
               <a class="cx-btn cx-btn-primary" href="${EXE_URL}">${ICONS.download}<span>Download for Windows x64</span></a>
               <a class="cx-btn cx-btn-secondary" href="#start"><span>Open manual</span>${ICONS.arrowRight}</a>
-              <a class="cx-btn cx-btn-star" href="${PROJECT}" target="_blank" rel="noopener">${ICONS.star}<span>Star on GitHub</span></a>
+              <a class="cx-btn cx-btn-star" href="${PROJECT}" target="_blank" rel="noopener">${ICONS.star}<span>Star on GitHub</span><span class="star-count-pill" data-gh-stars hidden></span></a>
             </div>
           </div>
         </section>
@@ -866,7 +867,7 @@
         </button>
         <button id="theme" type="button" class="hdr-icon-btn" data-icon-btn="theme" aria-label="Switch theme" title="Switch theme"></button>
         <a class="hdr-star" href="${PROJECT}" target="_blank" rel="noopener" aria-label="Star riscVisualizer on GitHub" title="Star repo on GitHub">
-          ${ICONS.github}${ICONS.star}<span class="hdr-star-label">Star repo</span>
+          ${ICONS.github}${ICONS.star}<span class="hdr-star-label">Star repo</span><span class="star-count-pill" data-gh-stars hidden></span>
         </a>
         <a class="hdr-dl" href="${EXE_URL}" aria-label="Download riscVisualizer ${VERSION} for Windows x64 (unsigned build)">
           ${ICONS.download}<span class="dl-full">Windows x64</span><span class="dl-short">Win x64</span>
@@ -1897,8 +1898,82 @@
     }
   });
 
+  function initGitHubStars() {
+    if (!REPO) return;
+    const CACHE_KEY = 'c7_gh_stars_v1';
+    const FRESH_MS = 15 * 60 * 1000;
+    const STALE_MS = 24 * 60 * 60 * 1000;
+
+    const formatCount = (n) => (
+      n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '')}k` : String(n)
+    );
+
+    const renderStars = (count) => {
+      if (typeof count !== 'number' || !Number.isFinite(count) || count < 0) return;
+      const formatted = formatCount(count);
+      const unit = count === 1 ? 'star' : 'stars';
+      ui.querySelectorAll('[data-gh-stars]').forEach(badge => {
+        badge.textContent = formatted;
+        badge.hidden = false;
+        const link = badge.closest('a');
+        if (link) {
+          link.setAttribute('aria-label', `Star riscVisualizer on GitHub (${count.toLocaleString()} ${unit})`);
+        }
+      });
+    };
+
+    let cached = null;
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.count === 'number' && typeof parsed.ts === 'number') {
+          cached = parsed;
+        }
+      }
+    } catch {}
+
+    const now = Date.now();
+    if (cached && now - cached.ts < FRESH_MS) {
+      renderStars(cached.count);
+      return;
+    }
+
+    if (typeof fetch !== 'function') {
+      if (cached && now - cached.ts < STALE_MS) renderStars(cached.count);
+      return;
+    }
+
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
+
+    fetch(`https://api.github.com/repos/${REPO}`, {
+      headers: { Accept: 'application/vnd.github+json' },
+      signal: ctrl ? ctrl.signal : undefined
+    })
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (data && typeof data.stargazers_count === 'number') {
+          const count = data.stargazers_count;
+          renderStars(count);
+          try {
+            localStorage.setItem(CACHE_KEY, JSON.stringify({ count, ts: Date.now() }));
+          } catch {}
+        } else if (cached && now - cached.ts < STALE_MS) {
+          renderStars(cached.count);
+        }
+      })
+      .catch(() => {
+        if (cached && now - cached.ts < STALE_MS) renderStars(cached.count);
+      })
+      .finally(() => {
+        if (timer) clearTimeout(timer);
+      });
+  }
+
   addEventListener('hashchange', () => navigate(false));
   navigate(true);
+  initGitHubStars();
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => moveNavGlide(true));
   }
