@@ -1541,14 +1541,23 @@
   let cmdResults = [];
   let paletteOpener = null;
 
+  const CMD_ICONS = {
+    home: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>',
+    pdf: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/><path d="M9 11h2"/></svg>',
+    download: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>',
+    chapter: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
+  };
+
   const QUICK_ACTIONS = [
     {
       id: '__home',
       href: '#home',
       isQuickAction: true,
+      icon: 'home',
+      meta: 'Overview',
       title: 'Overview · Landing page',
       titlePlain: 'Overview Landing page',
-      group: 'Quick jump',
+      group: 'Quick actions',
       headingsText: '',
       bodyText: 'home overview landing hero showcase try the pipeline',
       sentences: ['Return to the interactive pipeline demo and overview page.']
@@ -1558,9 +1567,11 @@
       href: PDF_URL,
       external: true,
       isQuickAction: true,
+      icon: 'pdf',
+      meta: 'PDF · 24 pp.',
       title: 'PDF technical manual (24 pp.)',
       titlePlain: 'PDF technical manual 24 pages',
-      group: 'Download',
+      group: 'Quick actions',
       headingsText: '',
       bodyText: 'pdf manual print book 24 pages download offline',
       sentences: ['Download the complete 24-page riscVisualizer PDF manual.']
@@ -1570,14 +1581,30 @@
       href: EXE_URL,
       external: true,
       isQuickAction: true,
+      icon: 'download',
+      meta: 'Win x64',
       title: `Download riscVisualizer ${VERSION} for Windows x64`,
       titlePlain: `Download riscVisualizer ${VERSION} Windows x64`,
-      group: 'Download',
+      group: 'Quick actions',
       headingsText: '',
       bodyText: `download windows x64 exe installer desktop app ${VERSION} unsigned`,
       sentences: [`Download the ${VERSION} Windows x64 simulator (${SIGNING_STATUS}).`]
     }
   ];
+
+  function updatePaletteActive(newIdx, scrollIntoView = false) {
+    if (!cmdResults.length) return;
+    cmdIndex = Math.max(0, Math.min(newIdx, cmdResults.length - 1));
+    const rows = cmdList.querySelectorAll('.cmd-item');
+    rows.forEach(row => {
+      const active = Number(row.dataset.cmdIdx) === cmdIndex;
+      row.classList.toggle('is-active', active);
+      row.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    if (scrollIntoView) {
+      cmdList.querySelector('.cmd-item.is-active')?.scrollIntoView({ block: 'nearest' });
+    }
+  }
 
   function renderPalette() {
     const raw = cmdInput.value.trim();
@@ -1586,7 +1613,7 @@
     if (!raw) {
       const recentItems = recentIds.map(id => {
         const it = CHAPTER_INDEX.find(c => c.id === id);
-        return it ? { ...it, group: 'Recent' } : null;
+        return it ? { ...it, group: 'Recent', isRecent: true } : null;
       }).filter(Boolean);
       const seenIds = new Set(recentItems.map(r => r.id));
       cmdResults = [...recentItems, ...QUICK_ACTIONS, ...CHAPTER_INDEX.filter(c => !seenIds.has(c.id))];
@@ -1609,30 +1636,54 @@
     }
 
     if (!cmdResults.length) {
-      cmdList.innerHTML = `<div class="tree-empty">
-        No matches for “${raw.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}”.
-        <div class="suggest-row">
+      const safeRaw = raw.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+      cmdList.innerHTML = `<div class="cmd-empty">
+        <div class="cmd-empty-title">No matches for “${safeRaw}”</div>
+        <div class="cmd-empty-sub">Try searching a signal, stage, or topic:</div>
+        <div class="cmd-suggest-row">
           <button type="button" data-cmd-try="load-use stall">load-use stall</button>
           <button type="button" data-cmd-try="UART">UART</button>
-          <button type="button" data-cmd-try="serial">serial</button>
+          <button type="button" data-cmd-try="flushE">flushE</button>
+          <button type="button" data-cmd-try="mepc">mepc</button>
           <button type="button" data-cmd-try="timer">timer</button>
         </div>
       </div>`;
       return;
     }
 
-    cmdList.innerHTML = cmdResults.map((it, i) => {
+    let lastGroup = null;
+    const htmlParts = [];
+    cmdResults.forEach((it, i) => {
+      if (!raw && it.group && it.group !== lastGroup) {
+        lastGroup = it.group;
+        htmlParts.push(`<div class="cmd-section" role="presentation">${it.group}</div>`);
+      }
       const snippet = raw ? DATA.buildSearchExcerpt(it.sentences, raw, C7.SYNONYMS) : '';
-      return `<div class="cmd-item ${i === cmdIndex ? 'is-active' : ''}" role="option" aria-selected="${i === cmdIndex}" data-cmd-idx="${i}">
+      const displayTitle = it.num && it.title.startsWith(`${it.num} · `)
+        ? it.title.slice(`${it.num} · `.length)
+        : it.title;
+      const badgeHtml = it.isQuickAction
+        ? `<span class="cmd-badge is-icon" aria-hidden="true">${CMD_ICONS[it.icon] || CMD_ICONS.chapter}</span>`
+        : `<span class="cmd-badge${it.isRecent ? ' is-recent' : ''}" aria-hidden="true">${it.num || CMD_ICONS.chapter}</span>`;
+      const metaLabel = raw ? it.group : (it.meta || '');
+      const actionLabel = it.external ? 'Open ↗' : 'Jump ↵';
+      const idleArrow = it.external ? '↗' : '›';
+
+      htmlParts.push(`<div class="cmd-item ${i === cmdIndex ? 'is-active' : ''}" role="option" aria-selected="${i === cmdIndex}" data-cmd-idx="${i}">
+        ${badgeHtml}
         <div class="cmd-info">
-          <div class="cmd-title">${it.title}<span class="cmd-group">${it.group}</span></div>
+          <div class="cmd-title">${displayTitle}</div>
           ${snippet ? `<div class="cmd-snippet">${snippet}</div>` : ''}
         </div>
-        <div class="cmd-btns">
-          <button type="button" class="cmd-primary" data-cmd-idx="${i}">${it.external ? 'Open ↗' : 'Jump ›'}</button>
+        <div class="cmd-right">
+          ${metaLabel ? `<span class="cmd-meta">${metaLabel}</span>` : ''}
+          <span class="cmd-action" aria-hidden="true">${actionLabel}</span>
+          <span class="cmd-chevron" aria-hidden="true">${idleArrow}</span>
         </div>
-      </div>`;
-    }).join('');
+      </div>`);
+    });
+
+    cmdList.innerHTML = htmlParts.join('');
     cmdList.querySelector('.is-active')?.scrollIntoView({ block: 'nearest' });
   }
 
@@ -1660,6 +1711,12 @@
     cmdInput.oninput = () => { cmdIndex = 0; renderPalette(); };
     cmdClear.onclick = () => { cmdInput.value = ''; cmdIndex = 0; renderPalette(); cmdInput.focus(); };
     cmdClose.onclick = () => palette.close();
+    cmdList.addEventListener('pointermove', e => {
+      const row = e.target.closest('.cmd-item[data-cmd-idx]');
+      if (!row) return;
+      const idx = Number(row.dataset.cmdIdx);
+      if (idx !== cmdIndex) updatePaletteActive(idx, false);
+    });
     palette.addEventListener('click', e => {
       if (e.target === palette) { palette.close(); return; }
       const tryBtn = e.target.closest('[data-cmd-try]');
@@ -1671,10 +1728,10 @@
       if (e.key === 'Escape') { e.preventDefault(); palette.close(); return; }
       if (e.key === 'ArrowDown') {
         e.preventDefault();
-        if (cmdResults.length) { cmdIndex = (cmdIndex + 1) % cmdResults.length; renderPalette(); }
+        if (cmdResults.length) updatePaletteActive((cmdIndex + 1) % cmdResults.length, true);
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        if (cmdResults.length) { cmdIndex = (cmdIndex - 1 + cmdResults.length) % cmdResults.length; renderPalette(); }
+        if (cmdResults.length) updatePaletteActive((cmdIndex - 1 + cmdResults.length) % cmdResults.length, true);
       } else if (e.key === 'Enter') {
         e.preventDefault();
         e.stopPropagation();
