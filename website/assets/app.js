@@ -91,7 +91,13 @@
     const courseEl = q('#course');
     if (courseEl) courseEl.classList.toggle('night', !isLight);
     all('#manualTheme, #theme').forEach(btn => {
-      btn.textContent = isLight ? '☾' : '☀';
+      if (btn.dataset.iconBtn === 'theme') {
+        btn.innerHTML = isLight
+          ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+          : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+      } else {
+        btn.textContent = isLight ? '☾' : '☀';
+      }
       btn.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
       btn.title = isLight ? 'Switch to dark theme' : 'Switch to light theme';
     });
@@ -206,11 +212,14 @@
     progressFill: null,
     backTopBtn: null,
     activeId: sections[0]?.id || 'start',
+    lockedUntil: 0,
     onActiveChange: null
   };
 
   function renderManualToc(sec) {
     if (!manualState.toc || !sec) return;
+    const secIdx = sections.indexOf(sec);
+    const num = secIdx >= 0 ? navLinks[secIdx]?.querySelector('small')?.textContent || '' : '';
     const title = sec.querySelector('h1')?.textContent || sec.id;
     const headings = all('h3', sec);
     const pdfUrl = window.C7_PDF_URL || '../docs/riscVisualizer.pdf';
@@ -218,12 +227,16 @@
       ? headings.map(h => `<a href="#${h.id}" data-toc-target="${h.id}">${h.textContent}</a>`).join('')
       : `<a href="#${sec.id}" data-toc-target="${sec.id}">Overview</a>`;
     manualState.toc.innerHTML = `
-      <div class="toc-heading">On this page</div>
-      <div class="toc-chapter-name">${title}</div>
+      <div class="toc-top-row">
+        <span class="toc-heading">On this page</span>
+        <span class="toc-counter">${secIdx + 1} / ${sections.length}</span>
+      </div>
+      <div class="toc-chapter-name">${num ? `<span class="toc-num">${num}</span>` : ''}${title}</div>
       <nav class="toc-links" aria-label="On this page">${linksHtml}</nav>
       <div class="toc-actions">
         <a class="toc-lab-btn" href="${pdfUrl}">↓ PDF manual (24 pp.)</a>
-        <button type="button" data-scroll-top="1">↑ Back to top</button>
+        <a href="#home">← Back to overview</a>
+        <button type="button" data-scroll-top="1">↑ Top of manual</button>
       </div>`;
   }
 
@@ -237,7 +250,16 @@
 
     const paneTop = pane.getBoundingClientRect().top;
     const visibleSections = sections.filter(s => getComputedStyle(s).display !== 'none');
-    const current = visibleSections.filter(s => s.getBoundingClientRect().top - paneTop <= 130).pop() || visibleSections[0];
+    if (!visibleSections.length) return;
+
+    let current;
+    if (Date.now() < manualState.lockedUntil) {
+      current = visibleSections.find(s => s.id === manualState.activeId) || visibleSections[0];
+    } else if (pane.scrollTop + pane.clientHeight >= pane.scrollHeight - 20) {
+      current = visibleSections[visibleSections.length - 1];
+    } else {
+      current = visibleSections.filter(s => s.getBoundingClientRect().top - paneTop <= 140).pop() || visibleSections[0];
+    }
     if (!current) return;
 
     if (current.id !== manualState.activeId || !manualState.toc?.innerHTML) {
@@ -301,6 +323,7 @@
     const sec = document.getElementById(sectionId) || sections[0];
     if (!sec) return;
     manualState.activeId = sec.id;
+    manualState.lockedUntil = Date.now() + (instant ? 260 : 750);
     sections.forEach(s => s.classList.toggle('active-chapter', s === sec));
     all('.reveal', sec).forEach(el => el.classList.add('in-view'));
     renderManualToc(sec);
@@ -404,7 +427,11 @@
     const explain = q('#explain');
     if (slots) {
       slots.innerHTML = ['IF', 'ID', 'EX', 'MEM', 'WB']
-        .map((x, i) => `<div><b>${x}</b>${item.stages[i]}</div>`).join('');
+        .map((x, i) => {
+          const val = item.stages[i];
+          const cls = val === 'Bubble' ? 'is-bubble' : ((n === 7 && (x === 'EX' || x === 'WB')) || (n === 5 && x === 'EX') ? 'is-active-stage' : '');
+          return `<div class="${cls}"><b>${x}</b>${val}</div>`;
+        }).join('');
     }
     if (explain) explain.textContent = `Cycle ${n} — ${item.explain}`;
     all('main [data-cycle]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.cycle === n)));

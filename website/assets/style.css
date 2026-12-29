@@ -467,18 +467,58 @@ html.light body.js-unified #start {
   color: var(--ink);
 }
 
-/* Scroll reveal animation for manual blocks */
+/* Scroll reveal & staggered entrance animations for manual blocks */
 .reveal {
   opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(16px);
+  transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .reveal.in-view {
   opacity: 1;
   transform: translateY(0);
 }
+.bars .barrow b,
+.bars > div {
+  transform-origin: left center;
+}
+figure.reveal .bars .barrow b,
+figure.reveal .bars > div {
+  transform: scaleX(0);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+figure.reveal.in-view .bars .barrow b,
+figure.reveal.in-view .bars > div {
+  transform: scaleX(1);
+}
+figure.reveal.in-view .bars .barrow:nth-child(2) b { transition-delay: 0.07s; }
+figure.reveal.in-view .bars .barrow:nth-child(3) b { transition-delay: 0.14s; }
+figure.reveal.in-view .bars .barrow:nth-child(4) b { transition-delay: 0.21s; }
+figure.reveal.in-view .bars .barrow:nth-child(5) b { transition-delay: 0.28s; }
+figure.reveal.in-view .bars > div:nth-of-type(2) { transition-delay: 0.12s; }
+
+/* Animated hardware signal flow on manual SVG architecture diagrams */
+main figure svg path {
+  stroke-dasharray: 8 4;
+  animation: c7SignalFlow 1.8s linear infinite;
+}
+main figure svg g rect {
+  transition: fill 0.22s ease, stroke 0.22s ease, stroke-width 0.22s ease;
+}
+main figure svg g:hover rect {
+  fill: #2f695b;
+  stroke: #c3fc57;
+  stroke-width: 2;
+}
+@keyframes c7SignalFlow {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; }
+  figure.reveal .bars .barrow b,
+  figure.reveal .bars > div { transform: none; }
+  main figure svg path { stroke-dasharray: none; animation: none; }
 }
 
 .kicker {
@@ -503,10 +543,11 @@ figure { margin: 28px 0; }
 .zoom { cursor: zoom-in; display: block; border-radius: var(--radius); overflow: hidden; }
 .zoom:hover img { transform: scale(1.01); }
 
-img, svg { width: 100%; height: auto; display: block; border-radius: var(--radius); background: #ffffff; transition: transform 0.2s ease; }
-svg, .bars { background: #0d2824; border: 1px solid var(--edge); border-radius: var(--radius); padding: 18px; }
-svg text { text-anchor: middle; fill: #c3fc57; font: 700 18px var(--font-mono); }
-svg .sub { font: 15px var(--font-sans); fill: #f1faf6; }
+img { width: 100%; height: auto; display: block; border-radius: var(--radius); background: #ffffff; transition: transform 0.2s ease; }
+main figure svg, .cover-art svg { width: 100%; height: auto; display: block; background: #0d2824; border: 1px solid var(--edge); border-radius: var(--radius); padding: 18px; }
+main figure svg text { text-anchor: middle; fill: #c3fc57; font: 700 18px var(--font-mono); }
+main figure svg .sub { font: 15px var(--font-sans); fill: #f1faf6; }
+.bars { background: #0d2824; border: 1px solid var(--edge); border-radius: var(--radius); padding: 18px; }
 
 code {
   color: var(--mint);
@@ -529,7 +570,8 @@ pre, .trace {
   position: relative;
 }
 
-.code-wrap { position: relative; margin: 14px 0; }
+.code-wrap { position: relative; display: block; clear: both; margin: 14px 0 18px; }
+h3 + .code-wrap { margin-top: 12px; }
 .code-wrap pre { margin: 0; padding-right: 76px; }
 .copy-btn {
   position: absolute;
@@ -548,21 +590,41 @@ pre, .trace {
 
 table {
   width: 100%;
-  border-collapse: collapse;
-  margin: 20px 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 22px 0;
   font-size: 0.92em;
   font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  overflow: hidden;
 }
 td, th, .member {
-  padding: 10px 8px;
+  padding: 11px 12px;
   text-align: left;
   border-bottom: 1px solid var(--edge);
 }
+tbody tr:last-child td,
+tbody tr:last-child th,
+table tr:last-child td,
+table tr:last-child th {
+  border-bottom: 0;
+}
 th, .member b { color: var(--mint); font-weight: 650; }
-thead th { border-bottom-width: 2px; }
-tbody tr { transition: background-color 0.14s ease; }
-tbody tr:hover { background: rgba(144, 231, 195, 0.06); }
-html.light tbody tr:hover { background: rgba(0, 100, 71, 0.05); }
+thead th, table tr:first-child th {
+  background: rgba(13, 40, 36, 0.45);
+  border-bottom: 1px solid var(--edge);
+  font-size: 0.85em;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+html.light thead th, html.light table tr:first-child th {
+  background: var(--surface-alt);
+}
+tbody tr, table tr { transition: background-color 0.14s ease; }
+tbody tr:hover, table tr:hover td { background: rgba(144, 231, 195, 0.07); }
+html.light tbody tr:hover, html.light table tr:hover td { background: rgba(0, 100, 71, 0.05); }
 
 figure .zoom {
   border: 1px solid var(--edge);
@@ -854,15 +916,26 @@ body.js-unified #people .team-print-only { display: none; }
   margin: 14px 0;
 }
 #slots div {
-  padding: 10px 4px;
+  padding: 11px 6px;
   text-align: center;
-  background: #1f3f38;
+  background: #17332d;
+  border: 1px solid var(--edge);
   color: #f3faf6;
-  border-radius: 5px;
+  border-radius: 7px;
   font-family: var(--font-mono);
   font-size: 13px;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
-#slots b { display: block; color: #c3fc57; margin-bottom: 3px; }
+#slots div.is-bubble {
+  background: rgba(255, 218, 153, 0.14);
+  border-color: var(--caution);
+  color: var(--caution);
+}
+#slots div.is-active-stage {
+  background: rgba(195, 252, 87, 0.12);
+  border-color: var(--accent);
+}
+#slots b { display: block; color: #c3fc57; margin-bottom: 3px; font-size: 11px; letter-spacing: 0.06em; }
 
 /* Upgraded lightbox image dialog */
 dialog#lightbox {
@@ -994,6 +1067,6 @@ dialog#lightbox::backdrop {
   .buttons a, .choices button { font-size: 14px; padding: 10px 12px; }
   td, th { font-size: 13px; padding: 8px 5px; }
   .trace, pre { font-size: 13px; padding: 12px; }
-  svg { padding: 4px; }
+  main figure svg { padding: 6px; }
   .dlg-caption { max-width: 100%; }
 }

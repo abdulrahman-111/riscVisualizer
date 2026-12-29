@@ -67,6 +67,7 @@
   header, aside, dialog, #menu, .choices, .buttons, .note, .web,
   #start .toc, .skip-link, .noscript-banner, .section-actions, .chapter-pager,
   .copy-btn, .abstract, #cmdPalette, .lab-launch-pill,
+  #course .site-header, #course .landing-host, #course .manual-subbar,
   #course .mast, #course .tools, #course .resume-bar, #course .outline,
   #course .center, #course .manual-toc, #course .read-progress, #course .back-to-top {
     display: none !important;
@@ -74,8 +75,12 @@
   #course, #course .work, #course .workspace-host, #course .manual-host, #course .manual-pane {
     display: contents !important;
   }
+  #course.mode-landing .work,
   #course.manual-focus-chapter main section {
     display: block !important;
+  }
+  #course.mode-landing .work {
+    display: contents !important;
   }
   .reveal { opacity: 1 !important; transform: none !important; }
   #front { display: block; }
