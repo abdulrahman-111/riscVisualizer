@@ -1696,7 +1696,7 @@
   }
   #course.manual-focus-chapter .manual-pane main section.active-chapter::after { display: none; }
 
-  /* Whisper-Quiet Frameless Hairline Sticky Reading Bar (OpenAI / Linear Docs style) */
+  /* Whisper-Quiet Frameless Hairline Sticky Reading Bar (aligned to 840px chapter borders) */
   #course .manual-subbar {
     position: sticky;
     top: 0;
@@ -1708,6 +1708,12 @@
     backdrop-filter: blur(16px) saturate(150%);
     -webkit-backdrop-filter: blur(16px) saturate(150%);
     border-bottom: 1px solid var(--cx-border);
+  }
+  #course .manual-subbar-inner {
+    width: 100%;
+    max-width: 840px;
+    margin: 0 auto;
+    height: 100%;
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
@@ -2092,7 +2098,8 @@
     #course .cx-pipe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     #course .cx-fwd-svg { display: none; }
     #course .manual-pane { padding: 0 14px 72px; }
-    #course .manual-subbar { margin: 0 -14px 10px; padding: 0 12px; height: 42px; gap: 6px; }
+    #course .manual-subbar { margin: 0 -14px 10px; padding: 0 14px; height: 42px; }
+    #course .manual-subbar-inner { gap: 6px; }
     #course .crumb-grp, #course .crumb-sep { display: none; }
     #course .sub-aa, #course .sub-sep { display: none; }
     #course .mtoc-trigger span { display: none; }

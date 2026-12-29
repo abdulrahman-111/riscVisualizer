@@ -766,27 +766,29 @@
           <div class="read-progress" aria-hidden="true"><div class="read-progress-fill" id="readProgressFill"></div></div>
           <div class="manual-pane" id="manualPane" tabindex="-1">
             <div class="manual-subbar" aria-label="Manual reading controls">
-              <div class="manual-crumb" id="manualCrumb">
-                <span class="crumb-grp">Getting started</span>
-                <span class="crumb-sep" aria-hidden="true">›</span>
-                <span class="crumb-cur">1.1 Introduction</span>
-              </div>
-              <div class="subbar-actions">
-                <div class="mtoc-wrap">
-                  <button type="button" id="mobileTocBtn" class="sub-ghost mtoc-trigger" aria-expanded="false" aria-controls="mobileToc">
-                    <span>On this page</span>${ICONS.chevron}
+              <div class="manual-subbar-inner">
+                <div class="manual-crumb" id="manualCrumb">
+                  <span class="crumb-grp">Getting started</span>
+                  <span class="crumb-sep" aria-hidden="true">›</span>
+                  <span class="crumb-cur">1.1 Introduction</span>
+                </div>
+                <div class="subbar-actions">
+                  <div class="mtoc-wrap">
+                    <button type="button" id="mobileTocBtn" class="sub-ghost mtoc-trigger" aria-expanded="false" aria-controls="mobileToc">
+                      <span>On this page</span>${ICONS.chevron}
+                    </button>
+                    <div class="mtoc-popover" id="mobileToc" hidden></div>
+                  </div>
+                  <span class="sub-sep" aria-hidden="true"></span>
+                  <div class="sub-step-pair" role="group" aria-label="Step chapters">
+                    <button type="button" id="prevChBtn" class="sub-ghost sub-icon" aria-label="Previous chapter" title="Previous chapter ([)">${ICONS.chevLeft}</button>
+                    <button type="button" id="nextChBtn" class="sub-ghost sub-icon" aria-label="Next chapter" title="Next chapter (])">${ICONS.chevRight}</button>
+                  </div>
+                  <span class="sub-sep focus-sep" aria-hidden="true"></span>
+                  <button type="button" id="focusBtn" class="sub-ghost sub-icon focus-btn" aria-pressed="false" aria-label="Hide chapter sidebar" title="Hide chapter sidebar">
+                    ${ICONS.sidebar}
                   </button>
-                  <div class="mtoc-popover" id="mobileToc" hidden></div>
                 </div>
-                <span class="sub-sep" aria-hidden="true"></span>
-                <div class="sub-step-pair" role="group" aria-label="Step chapters">
-                  <button type="button" id="prevChBtn" class="sub-ghost sub-icon" aria-label="Previous chapter" title="Previous chapter ([)">${ICONS.chevLeft}</button>
-                  <button type="button" id="nextChBtn" class="sub-ghost sub-icon" aria-label="Next chapter" title="Next chapter (])">${ICONS.chevRight}</button>
-                </div>
-                <span class="sub-sep focus-sep" aria-hidden="true"></span>
-                <button type="button" id="focusBtn" class="sub-ghost sub-icon focus-btn" aria-pressed="false" aria-label="Hide chapter sidebar" title="Hide chapter sidebar">
-                  ${ICONS.sidebar}
-                </button>
               </div>
             </div>
           </div>
