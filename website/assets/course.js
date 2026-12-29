@@ -1135,6 +1135,7 @@
       lnk.textContent = view.destLabel;
     }
 
+    let activeTab = null;
     ui.querySelectorAll('.cx-tab').forEach((tab, i) => {
       const active = i === idx;
       tab.classList.remove('is-active');
@@ -1142,8 +1143,16 @@
       if (active) {
         void tab.offsetWidth;
         tab.classList.add('is-active');
+        activeTab = tab;
       }
     });
+
+    // Keep the horizontally scrollable tab strip synced with the active preview image on mobile/tablet
+    const tabsStrip = el('.cx-stage-tabs');
+    if (tabsStrip && activeTab && tabsStrip.scrollWidth > tabsStrip.clientWidth + 2) {
+      const targetLeft = Math.max(0, activeTab.offsetLeft - (tabsStrip.clientWidth - activeTab.offsetWidth) / 2);
+      tabsStrip.scrollTo({ left: targetLeft, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
 
     if (resetTimer) restartShowcaseTimer();
   }

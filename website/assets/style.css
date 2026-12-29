@@ -767,7 +767,7 @@ main figure > svg g:hover rect {
   .reveal { opacity: 1; transform: none; }
   figure.reveal .bars .barrow b,
   figure.reveal .bars > div { transform: none; }
-  main figure svg path { stroke-dasharray: none; animation: none; }
+  main figure > svg path { stroke-dasharray: none; animation: none; }
 }
 
 .kicker {
@@ -1472,7 +1472,7 @@ html.light .member-card.is-selected {
   margin-top: 1px;
   display: inline-flex;
 }
-.member-focus-ico svg { width: 13px; height: 13px; }
+.member-focus-ico svg { width: 14px; height: 14px; padding: 0; display: block; }
 .member-cta {
   margin-top: auto;
   font: 600 11px var(--font-mono);
@@ -1540,8 +1540,8 @@ html.light .contrib-list li.contrib-tile:hover {
 }
 .contrib-list li.contrib-tile::before { display: none; content: none; }
 .contrib-ico {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
   flex-shrink: 0;
   display: grid;
@@ -1549,6 +1549,12 @@ html.light .contrib-list li.contrib-tile:hover {
   background: rgba(195, 252, 87, 0.1);
   border: 1px solid rgba(195, 252, 87, 0.24);
   color: var(--accent);
+}
+.contrib-ico svg {
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  display: block;
 }
 html.light .contrib-ico {
   background: #e1f4ec;
@@ -1891,6 +1897,6 @@ html.light .dlg-index { color: #006c4c; }
   .buttons a, .choices button { font-size: 14px; padding: 10px 12px; }
   td, th { font-size: 13px; padding: 8px 5px; }
   .trace, pre { font-size: 13px; padding: 12px; }
-  main figure svg { padding: 6px; }
+  main figure > svg { padding: 6px; }
   .dlg-caption { max-width: 100%; }
 }
