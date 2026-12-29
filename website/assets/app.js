@@ -139,22 +139,25 @@
   const manualThemeBtn = q('#manualTheme');
   if (manualThemeBtn) manualThemeBtn.onclick = toggleTheme;
 
-  // Reader Font Scale (for students & doctors projecting in lecture halls)
-  const FONT_STEPS = [0.92, 1, 1.1, 1.22];
+  // Reader Font Scale (single-button cycle: 100% -> 110% -> 122% -> 92% -> 100%)
+  const FONT_STEPS = [1, 1.1, 1.22, 0.92];
   let fontStepIdx = Math.max(0, FONT_STEPS.indexOf(parseFloat(store.get('c7fontscale', '1'))));
-  if (fontStepIdx < 0) fontStepIdx = 1;
+  if (fontStepIdx < 0) fontStepIdx = 0;
 
   function applyFontScale(idx = fontStepIdx) {
-    fontStepIdx = Math.min(FONT_STEPS.length - 1, Math.max(0, idx));
+    fontStepIdx = ((idx % FONT_STEPS.length) + FONT_STEPS.length) % FONT_STEPS.length;
     const scale = FONT_STEPS[fontStepIdx];
     document.documentElement.style.setProperty('--manual-font-scale', String(scale));
     store.set('c7fontscale', String(scale));
-    const downBtn = q('#fontDownBtn');
-    const upBtn = q('#fontUpBtn');
-    if (downBtn) downBtn.disabled = fontStepIdx <= 0;
-    if (upBtn) upBtn.disabled = fontStepIdx >= FONT_STEPS.length - 1;
+    const btn = q('#fontCycleBtn');
+    if (btn) {
+      const pct = Math.round(scale * 100);
+      btn.setAttribute('aria-pressed', String(scale !== 1));
+      btn.title = `Text size: ${pct}% (click to cycle)`;
+      btn.textContent = scale === 1 ? 'Aa' : `${pct}%`;
+    }
   }
-  function stepFontScale(delta) {
+  function stepFontScale(delta = 1) {
     applyFontScale(fontStepIdx + delta);
   }
   applyFontScale(fontStepIdx);
@@ -671,7 +674,7 @@
     }
     if (manualState.mobileToc) {
       manualState.mobileToc.innerHTML = `
-        <summary><span>On this page · ${num ? `${num} ` : ''}${title}</span><span class="mtoc-count">${headings.length || 1}</span></summary>
+        <div class="mtoc-head"><span>On this page</span><small>${secIdx + 1} / ${sections.length}</small></div>
         <nav aria-label="On this page">${linksHtml}</nav>`;
     }
   }
@@ -679,8 +682,8 @@
   function refreshManualScroll() {
     const { pane, progressFill, backTopBtn, onActiveChange } = manualState;
     if (!pane) return;
-    const maxScroll = Math.max(1, pane.scrollHeight - pane.clientHeight);
-    const ratio = Math.min(1, Math.max(0, pane.scrollTop / maxScroll));
+    const scrollable = pane.scrollHeight - pane.clientHeight;
+    const ratio = scrollable <= 4 ? 1 : Math.min(1, Math.max(0, pane.scrollTop / scrollable));
     if (progressFill) progressFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
     if (backTopBtn) backTopBtn.hidden = pane.scrollTop < 320;
 
@@ -689,7 +692,9 @@
     if (!visibleSections.length) return;
 
     let current;
-    if (Date.now() < manualState.lockedUntil) {
+    if (visibleSections.length === 1) {
+      current = visibleSections[0];
+    } else if (Date.now() < manualState.lockedUntil) {
       current = visibleSections.find(s => s.id === manualState.activeId) || visibleSections[0];
     } else if (pane.scrollTop + pane.clientHeight >= pane.scrollHeight - 20) {
       current = visibleSections[visibleSections.length - 1];
@@ -732,7 +737,10 @@
         const y = target.getBoundingClientRect().top - paneTop + manualState.pane.scrollTop - (subH + 26);
         manualState.pane.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
       }
-      if (manualState.mobileToc) manualState.mobileToc.open = false;
+      if (manualState.mobileToc) {
+        manualState.mobileToc.hidden = true;
+        q('#mobileTocBtn')?.setAttribute('aria-expanded', 'false');
+      }
     }
   }
 
@@ -768,23 +776,35 @@
     refreshManualScroll();
   }
 
-  function scrollToManualSection(sectionId, instant = false) {
+  function scrollToManualSection(sectionId, instant = false, subTargetId = null) {
     const sec = document.getElementById(sectionId) || sections[0];
     if (!sec) return;
     manualState.activeId = sec.id;
     manualState.lockedUntil = Date.now() + (instant ? 260 : 750);
     sections.forEach(s => s.classList.toggle('active-chapter', s === sec));
+    // Re-trigger smooth chapter entrance animation in single-chapter focus mode
+    sec.style.animation = 'none';
+    void sec.offsetWidth;
+    sec.style.animation = '';
     all('.reveal', sec).forEach(el => el.classList.add('in-view'));
     renderManualToc(sec);
     const align = smooth => {
       if (manualState.pane) {
-        const paneTop = manualState.pane.getBoundingClientRect().top;
-        const subH = manualState.pane.querySelector('.manual-subbar')?.offsetHeight || 0;
-        const offset = sec === sections[0] ? 0 : (subH + 22);
-        const targetTop = sec === sections[0]
-          ? 0
-          : sec.getBoundingClientRect().top - paneTop + manualState.pane.scrollTop - offset;
-        manualState.pane.scrollTo({ top: Math.max(0, targetTop), behavior: smooth ? 'smooth' : 'auto' });
+        const isSingle = document.getElementById('course')?.classList.contains('manual-focus-chapter');
+        const subEl = subTargetId ? document.getElementById(subTargetId) : null;
+        if (subEl) {
+          const paneTop = manualState.pane.getBoundingClientRect().top;
+          const subH = manualState.pane.querySelector('.manual-subbar')?.offsetHeight || 0;
+          const y = subEl.getBoundingClientRect().top - paneTop + manualState.pane.scrollTop - (subH + 24);
+          manualState.pane.scrollTo({ top: Math.max(0, y), behavior: smooth ? 'smooth' : 'auto' });
+        } else if (isSingle || sec === sections[0]) {
+          manualState.pane.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+        } else {
+          const paneTop = manualState.pane.getBoundingClientRect().top;
+          const subH = manualState.pane.querySelector('.manual-subbar')?.offsetHeight || 0;
+          const targetTop = sec.getBoundingClientRect().top - paneTop + manualState.pane.scrollTop - (subH + 22);
+          manualState.pane.scrollTo({ top: Math.max(0, targetTop), behavior: smooth ? 'smooth' : 'auto' });
+        }
         refreshManualScroll();
       } else {
         sec.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' });

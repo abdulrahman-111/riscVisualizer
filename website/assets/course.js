@@ -666,15 +666,15 @@
   let activeId = 'start';
   let openGroups = new Set([0]);
   let treeScrollTop = 0;
-  let focusChapter = false;
+  let focusChapter = true;
 
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || '');
   const kbdHint = isMac ? '⌘K' : 'Ctrl K';
 
-  // Mount unified Codex-minimalist shell immediately
+  // Mount unified Codex-minimalist shell immediately (Manual defaults to focused per-chapter pages)
   const ui = document.createElement('div');
   ui.id = 'course';
-  ui.className = document.documentElement.classList.contains('light') ? 'mode-landing' : 'night mode-landing';
+  ui.className = (document.documentElement.classList.contains('light') ? 'mode-landing' : 'night mode-landing') + ' manual-focus-chapter';
   ui.innerHTML = `
     <header class="site-header" role="banner">
       <div class="hdr-left">
@@ -762,29 +762,32 @@
           <div class="manual-pane" id="manualPane" tabindex="-1">
             <div class="manual-subbar" aria-label="Manual reading controls">
               <div class="manual-crumb" id="manualCrumb">
-                <span class="crumb-grp">01. Getting started</span>
-                <span class="crumb-sep" aria-hidden="true">/</span>
+                <span class="crumb-grp">Getting started</span>
+                <span class="crumb-sep" aria-hidden="true">›</span>
                 <span class="crumb-cur">1.1 Introduction</span>
               </div>
               <div class="subbar-actions">
-                <div class="sub-stepper" role="group" aria-label="Step chapters">
-                  <button type="button" id="prevChBtn" class="sub-step-btn" aria-label="Previous chapter" title="Previous chapter ([)">${ICONS.chevLeft}</button>
-                  <button type="button" id="nextChBtn" class="sub-step-btn" aria-label="Next chapter" title="Next chapter (])">${ICONS.chevRight}</button>
+                <div class="mtoc-wrap">
+                  <button type="button" id="mobileTocBtn" class="sub-ghost mtoc-trigger" aria-expanded="false" aria-controls="mobileToc">
+                    <span>On this page</span>${ICONS.chevron}
+                  </button>
+                  <div class="mtoc-popover" id="mobileToc" hidden></div>
                 </div>
-                <div class="sub-stepper sub-font-grp" role="group" aria-label="Text size">
-                  <button type="button" id="fontDownBtn" class="sub-step-btn sub-font-btn" aria-label="Decrease text size" title="Decrease text size">A−</button>
-                  <button type="button" id="fontUpBtn" class="sub-step-btn sub-font-btn" aria-label="Increase text size" title="Increase text size">A+</button>
+                <span class="sub-sep mtoc-sep" aria-hidden="true"></span>
+                <div class="sub-step-pair" role="group" aria-label="Step chapters">
+                  <button type="button" id="prevChBtn" class="sub-ghost sub-icon" aria-label="Previous chapter" title="Previous chapter ([)">${ICONS.chevLeft}</button>
+                  <button type="button" id="nextChBtn" class="sub-ghost sub-icon" aria-label="Next chapter" title="Next chapter (])">${ICONS.chevRight}</button>
                 </div>
-                <button type="button" id="manualFocusBtn" class="sub-btn" aria-pressed="false" title="Show only the active chapter or scroll all 21 chapters">
-                  ${ICONS.focus}<span>Single</span>
+                <span class="sub-sep" aria-hidden="true"></span>
+                <button type="button" id="fontCycleBtn" class="sub-ghost sub-aa" aria-pressed="false" aria-label="Cycle text size" title="Text size: 100% (click to cycle)">Aa</button>
+                <button type="button" id="manualFocusBtn" class="sub-ghost" aria-pressed="false" title="Switch to continuous scroll across all 21 chapters">
+                  <span>All 21</span>
                 </button>
-                <button type="button" id="focusBtn" class="sub-btn sub-btn-icon focus-btn" aria-pressed="false" aria-label="Hide sidebar" title="Hide chapter sidebar">
+                <button type="button" id="focusBtn" class="sub-ghost sub-icon focus-btn" aria-pressed="false" aria-label="Hide chapter sidebar" title="Hide chapter sidebar">
                   ${ICONS.sidebar}
                 </button>
-                <a class="sub-btn sub-pdf" href="${PDF_URL}" title="Open 24-page PDF manual">${ICONS.pdf}<span>PDF</span></a>
               </div>
             </div>
-            <details class="mobile-toc" id="mobileToc"></details>
           </div>
           <aside class="manual-toc" id="manualToc" aria-label="On this page"></aside>
           <button type="button" class="back-to-top" id="backToTop" hidden>↑ Top</button>
@@ -1144,10 +1147,10 @@
   function syncCrumb() {
     const crumb = el('#manualCrumb');
     const grpIdx = groups.findIndex(([, a, b]) => activeIx >= a && activeIx < b);
-    const grpName = grpIdx >= 0 ? `0${grpIdx + 1}. ${groups[grpIdx][0]}` : 'Manual';
+    const grpName = grpIdx >= 0 ? groups[grpIdx][0] : 'Manual';
     const num = chapterNums[activeIx] ? `${chapterNums[activeIx]} ` : '';
     if (crumb) {
-      crumb.innerHTML = `<span class="crumb-grp">${grpName}</span><span class="crumb-sep" aria-hidden="true">/</span><span class="crumb-cur">${num}${labels[activeIx] || ''}</span>`;
+      crumb.innerHTML = `<span class="crumb-grp">${grpName}</span><span class="crumb-sep" aria-hidden="true">›</span><span class="crumb-cur">${num}${labels[activeIx] || ''}</span>`;
     }
     const sideCount = el('#sideCount');
     if (sideCount) sideCount.textContent = `${activeIx + 1} / ${chapters.length}`;
@@ -1398,6 +1401,9 @@
     navManualWrap?.classList.remove('is-open');
     if (mobileNavSheet) mobileNavSheet.hidden = true;
     if (drawerBackdrop) drawerBackdrop.hidden = true;
+    const mtoc = el('#mobileToc');
+    if (mtoc) mtoc.hidden = true;
+    el('#mobileTocBtn')?.setAttribute('aria-expanded', 'false');
     el('#drawer')?.setAttribute('aria-expanded', 'false');
   }
 
@@ -1427,8 +1433,10 @@
     syncTopNav(instant);
     syncCrumb();
     renderOutline();
-    const jumpInstant = instant || modeChanged || Math.abs(activeIx - prevIx) > 3;
-    C7.scrollToManualSection(route.id, jumpInstant);
+    const rawAnchor = location.hash.startsWith('#/') ? '' : location.hash.slice(1);
+    const subTarget = rawAnchor && rawAnchor !== route.id ? rawAnchor : null;
+    const jumpInstant = focusChapter || instant || modeChanged || Math.abs(activeIx - prevIx) > 3;
+    C7.scrollToManualSection(route.id, jumpInstant, subTarget);
     const heading = chapters[activeIx]?.querySelector('h1')?.textContent || 'Technical manual';
     document.title = `${heading} · riscVisualizer`;
   }
@@ -1461,8 +1469,16 @@
       setBenchMode(a.dataset.bench);
       return;
     }
-    if (a.id === 'fontDownBtn') { C7.stepFontScale(-1); return; }
-    if (a.id === 'fontUpBtn') { C7.stepFontScale(1); return; }
+    if (a.id === 'fontCycleBtn') { C7.stepFontScale(1); return; }
+    if (a.id === 'mobileTocBtn') {
+      const pop = el('#mobileToc');
+      if (pop) {
+        const willOpen = pop.hidden;
+        pop.hidden = !willOpen;
+        a.setAttribute('aria-expanded', String(willOpen));
+      }
+      return;
+    }
     if (a.id === 'resetStudiedBtn') { C7.studied.clear(); return; }
     if (a.id === 'heroWinZoom') {
       const v = SHOWCASE_VIEWS[showcaseIdx];
@@ -1476,8 +1492,9 @@
     if (a.id === 'manualFocusBtn') {
       focusChapter = !focusChapter;
       ui.classList.toggle('manual-focus-chapter', focusChapter);
-      a.setAttribute('aria-pressed', String(focusChapter));
+      a.setAttribute('aria-pressed', String(!focusChapter));
       a.querySelector('span').textContent = focusChapter ? 'All 21' : 'Single';
+      a.title = focusChapter ? 'Switch to continuous scroll across all 21 chapters' : 'Return to focused single-chapter view';
       C7.scrollToManualSection(activeId, true);
       return;
     }
@@ -1521,6 +1538,13 @@
   };
 
   drawerBackdrop?.addEventListener('click', closeDrawers);
+  document.addEventListener('click', e => {
+    const pop = el('#mobileToc');
+    if (pop && !pop.hidden && !e.target.closest('.mtoc-wrap')) {
+      pop.hidden = true;
+      el('#mobileTocBtn')?.setAttribute('aria-expanded', 'false');
+    }
+  });
   el('#heroWinImg')?.addEventListener('click', () => {
     const v = SHOWCASE_VIEWS[showcaseIdx];
     const items = SHOWCASE_VIEWS.map(s => ({ src: s.src, alt: `${s.label} — ${s.sub}` }));
